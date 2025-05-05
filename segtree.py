@@ -4,6 +4,7 @@ class SegTreeVisualization(Scene):
     def construct(self):
         self.intro()
         self.showarr()
+        self.display_functions()
 
     def intro(self):
         beginning_intro = Text("Sum Query Segment Tree", font_size=64)
@@ -13,11 +14,11 @@ class SegTreeVisualization(Scene):
         usage = Text("Usage")
         underline = Underline(usage)
 
-        usage_group = VGroup(usage, underline)
+        self.usage_group = VGroup(usage, underline)
 
         self.play(ReplacementTransform(beginning_intro, usage))
-        self.play(Create(underline)) # type: ignore
-        self.play(usage_group.animate.scale(0.8).to_edge(UP))
+        self.play(Create(underline)) 
+        self.play(self.usage_group.animate.scale(0.8).to_edge(UP))
 
     def showarr(self):
         array_values = [0, 0, 0, 0, 0, 0, 0, 0]
@@ -44,5 +45,20 @@ class SegTreeVisualization(Scene):
         for element, idx_label in zip(array_group, index_group):
             self.play(FadeIn(element, run_time=0.3), FadeIn(idx_label, run_time=0.3))
         
-        self.play(full_group.shift(DOWN * 3))
+        self.play(full_group.animate.shift(DOWN * 2.5))
+        self.play(FadeOut(self.usage_group))
 
+    def display_functions(self):
+        update_func = Text("update(index, value)", font_size=36)
+        # query_func = Text("query(left, right)", font_size=36)
+
+        # update_func.set_color(YELLOW)
+        # query_func.set_color(GREEN)
+
+        # function_group = VGroup(update_func, query_func).arrange(RIGHT, buff=2)
+        # function_group.to_edge(UP)
+
+        # self.update_func = update_func
+        # self.query_func = query_func
+
+        # self.play(FadeIn(function_group))
