@@ -1,6 +1,7 @@
 from manim import *
+from manim_physics import *
 
-class SegTreeVisualization(Scene):
+class SegTreeVisualization(SpaceScene):
     def construct(self):
         self.intro()
         self.showarr()
@@ -50,15 +51,49 @@ class SegTreeVisualization(Scene):
 
     def display_functions(self):
         update_func = Text("update(index, value)", font_size=36)
-        # query_func = Text("query(left, right)", font_size=36)
+        query_func = Text("query(left, right)", font_size=36)
 
-        # update_func.set_color(YELLOW)
-        # query_func.set_color(GREEN)
+        update_func.set_color(PURE_RED)
+        query_func.set_color(PURE_RED)
 
-        # function_group = VGroup(update_func, query_func).arrange(RIGHT, buff=2)
-        # function_group.to_edge(UP)
+        function_group = VGroup(update_func, query_func).arrange(RIGHT, buff=2)
+        function_group.to_edge(UP)
 
-        # self.update_func = update_func
-        # self.query_func = query_func
+        self.update_func = update_func
+        self.query_func = query_func
 
-        # self.play(FadeIn(function_group))
+        self.play(Write(function_group))
+
+        idx = 5
+        val = 7
+
+        self.play(self.update_func.animate.set_fill(PURE_GREEN, 0.5), run_time = 0.2)
+        self.play(self.update_func.animate.set_fill(PURE_RED, 0.5), run_time = 0.2)
+
+        finish = Line(start=LEFT*5, end=RIGHT*5).shift(DOWN * 2)
+        self.add(finish)
+        self.make_static_body(finish)
+
+        actual_update = Text(f"update({idx}, {val})").set_color(PURE_GREEN)
+        actual_update.move_to(self.update_func.get_bottom() + DOWN * 0.5) #shift??
+
+        self.add(actual_update)
+        self.make_rigid_body(actual_update)
+
+        def check_collision():
+            update_pos = actual_update.get_center()
+            finish_pos = finish.get_center()
+
+            distance = abs(update_pos[1] - finish_pos[1])
+
+            threshold = 0.1
+
+            if distance < threshold:
+                ripple = Circle(radius=0.1, color=BLUE).move_to(finish_pos)
+                self.add(ripple)
+                self.play(ripple.animate.scale(3).fade(1), run_time=0.5)
+                self.remove(ripple)
+                return True
+            return False
+        self.wait_until(check_collision, max_time=5)
+        
