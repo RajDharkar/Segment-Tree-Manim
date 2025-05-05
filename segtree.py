@@ -6,17 +6,18 @@ class SegTreeVisualization(Scene):
         self.showarr()
 
     def intro(self):
-        beginning_intro = Text("Sum Querry Segment Tree", font_size=64)
-
+        beginning_intro = Text("Sum Query Segment Tree", font_size=64)
         self.play(AddTextLetterByLetter(beginning_intro))
         self.wait(0.5)
-        self.play(
-            beginning_intro.animate.scale(0.8).to_edge(UP),
-        )
 
         usage = Text("Usage")
+        underline = Underline(usage)
+
+        usage_group = VGroup(usage, underline)
+
         self.play(ReplacementTransform(beginning_intro, usage))
-        Underline(usage)
+        self.play(Create(underline)) # type: ignore
+        self.play(usage_group.animate.scale(0.8).to_edge(UP))
 
     def showarr(self):
         array_values = [0, 0, 0, 0, 0, 0, 0, 0]
@@ -41,6 +42,7 @@ class SegTreeVisualization(Scene):
         full_group = VGroup(array_group, index_group).move_to(ORIGIN)
 
         for element, idx_label in zip(array_group, index_group):
-            self.play(FadeIn(element), FadeIn(idx_label))
-            self.wait(0.05)
+            self.play(FadeIn(element, run_time=0.3), FadeIn(idx_label, run_time=0.3))
+        
+        self.play(full_group.shift(DOWN * 3))
 
