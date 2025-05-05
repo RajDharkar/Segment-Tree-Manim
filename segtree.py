@@ -50,15 +50,15 @@ class SegTreeVisualization(Scene):
 
     def display_functions(self):
         update_func = Text("update(index, value)", font_size=36)
-        # query_func = Text("query(left, right)", font_size=36)
+        query_func = Text("query(left, right)", font_size=36)
 
-        # update_func.set_color(YELLOW)
-        # query_func.set_color(GREEN)
+        update_func.set_color(BLUE)
+        query_func.set_color(BLUE)
 
-        # function_group = VGroup(update_func, query_func).arrange(RIGHT, buff=2)
-        # function_group.to_edge(UP)
+        function_group = VGroup(update_func, query_func).arrange(RIGHT, buff=2)
+        function_group.to_edge(UP)
 
-        # self.update_func = update_func
-        # self.query_func = query_func
+        self.update_func = update_func
+        self.query_func = query_func
 
-        # self.play(FadeIn(function_group))
+        self.play(FadeIn(function_group))
