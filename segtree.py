@@ -5,8 +5,24 @@ class SegTreeVisualization(Scene):
         self.intro()
         self.showarr()
         self.display_functions()
-        self.update_segtree(3, 5)
+        self.update_segtree(6, 108)  # was 3,5
         self.wait(1.5)
+        self.updsegtree(7, 7, 0.8)
+        self.wait(0.75)
+        self.updsegtree(8, 9, 0.7)
+        self.wait(0.5)
+        self.updsegtree(2, 99, 0.5)
+        self.wait(1)
+        self.updsegtree(4, 11, 0.5)
+        self.wait(1)
+        self.updsegtree(1, 5, 0.5)
+        self.wait(1)
+        self.updsegtree(3, 6, 0.5)
+        self.wait(1)
+        self.updsegtree(5, 0, 0.5)
+        self.wait(1)
+        self.updsegtree(0, 1, 0.5)
+        self.wait(1)
 
     def intro(self):
         beginning_intro = Text("Sum Query Segment Tree", font_size=48)
@@ -23,7 +39,7 @@ class SegTreeVisualization(Scene):
         self.wait(0.5)
 
     def showarr(self):
-        array_values = [0] * 12
+        array_values = [4, 8, 15, 16, 23, 42, 0, 0, 0, 0, 0, 0] 
         elements = []
         indexes = []
 
@@ -58,44 +74,52 @@ class SegTreeVisualization(Scene):
         function_group.to_edge(UP)
         self.play(Write(function_group))
         self.wait(0.5)
-
     def update_segtree(self, ind, val):
+        self.updsegtree(ind, val, 1)
+
+    def updsegtree(self, ind, val, mult):
         call_str = f"update({ind}, {val})"
         t2c = {str(ind): BLUE, str(val): PURE_GREEN}
         call = Text(call_str, font_size=28, t2c=t2c)
         
         call.next_to(self.update_func, DOWN, buff=0.3)
         self.add(call)
-        self.wait(0.5)
+        self.wait(0.5*mult)
 
-        self.play(call.animate.move_to(ORIGIN + (UP*0.5)))
-        self.wait(1)
+        self.play(call.animate.scale(2).move_to(ORIGIN))
+        self.wait(1*mult)
 
         comma = call_str.index(",")
-        idx_part = call[comma-1]
-        underline_idx = Underline(idx_part, color=BLUE)
+        left_paren = call_str.index("(")
+        right_paren = call_str.index(")")
+        # idx_part = call[left_paren+1:comma]
+   
+        underline_idx = Underline(VGroup(*call[left_paren+1:comma]), color=BLUE)
+        # self.play(Create(underline))
+        # self.wait()
+
         self.play(Create(underline_idx), run_time=0.4)
-        self.wait(0.5)
+        self.wait(0.5*mult)
 
         index_label = self.index_group[ind]
         circle = Circle(radius=0.2, color=BLUE).move_to(index_label)
         self.play(Create(circle), run_time=0.4)
-        self.wait(0.5)
+        self.wait(0.5*mult)
 
-        val_part = call[comma+1]
-        underline_val = Underline(val_part, color=PURE_GREEN)
+        # val_part = call[comma+1:right_paren]
+        underline_val = Underline(VGroup(*call[comma+1:right_paren-1]), color=PURE_GREEN)
         self.play(Create(underline_val), run_time=0.4)
-        self.wait(0.5)
+        self.wait(0.5*mult)
 
         cell = self.array_group[ind]
         highlight = SurroundingRectangle(cell, buff=0.05, color=PURE_GREEN)
         self.play(Create(highlight), run_time=0.4)
-        self.wait(0.5)
+        self.wait(0.5*mult)
 
         square, label = cell
         new_label = Text(str(val), font_size=24).move_to(label.get_center())
-        self.play(Transform(label, new_label), run_time=0.5)
-        self.wait(0.5)
+        self.play(Transform(label, new_label), run_time=0.5*mult)
+        self.wait(0.5*mult)
 
         self.play(
             Uncreate(underline_idx),
