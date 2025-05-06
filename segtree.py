@@ -5,24 +5,24 @@ class SegTreeVisualization(Scene):
         self.intro()
         self.showarr()
         self.display_functions()
-        self.update_segtree(6, 108)  # was 3,5
+        self.update_segtree(6, 108) 
         self.wait(1.5)
         self.updsegtree(7, 7, 0.8)
         self.wait(0.75)
         self.updsegtree(8, 9, 0.7)
-        self.wait(0.5)
+        self.wait(0.25)
         self.updsegtree(2, 99, 0.5)
-        self.wait(1)
-        self.updsegtree(4, 11, 0.5)
-        self.wait(1)
-        self.updsegtree(1, 5, 0.5)
-        self.wait(1)
-        self.updsegtree(3, 6, 0.5)
-        self.wait(1)
-        self.updsegtree(5, 0, 0.5)
-        self.wait(1)
-        self.updsegtree(0, 1, 0.5)
-        self.wait(1)
+        self.wait(0.25)
+        self.updsegtree(4, 11, 0.3)
+        self.wait(0.25)
+        self.updsegtree(1, 5, 0.3)
+        self.wait(0.25)
+        self.updsegtree(3, 6, 0.3)
+        self.wait(0.25)
+        self.updsegtree(5, 0, 0.2)
+        self.wait(0.25)
+        self.updsegtree(0, 1, 0.2)
+        self.wait(0.25)
 
     def intro(self):
         beginning_intro = Text("Sum Query Segment Tree", font_size=48)
@@ -39,7 +39,7 @@ class SegTreeVisualization(Scene):
         self.wait(0.5)
 
     def showarr(self):
-        array_values = [4, 8, 15, 16, 23, 42, 0, 0, 0, 0, 0, 0] 
+        array_values = [4, 8, 15, 16, 23, 42, 6, 0, 10, 40, 13, 12] 
         elements = []
         indexes = []
 
@@ -98,22 +98,22 @@ class SegTreeVisualization(Scene):
         # self.play(Create(underline))
         # self.wait()
 
-        self.play(Create(underline_idx), run_time=0.4)
+        self.play(Create(underline_idx), run_time=0.4*mult)
         self.wait(0.5*mult)
 
         index_label = self.index_group[ind]
         circle = Circle(radius=0.2, color=BLUE).move_to(index_label)
-        self.play(Create(circle), run_time=0.4)
+        self.play(Create(circle), run_time=0.4*mult)
         self.wait(0.5*mult)
 
         # val_part = call[comma+1:right_paren]
         underline_val = Underline(VGroup(*call[comma+1:right_paren-1]), color=PURE_GREEN)
-        self.play(Create(underline_val), run_time=0.4)
+        self.play(Create(underline_val), run_time=0.4*mult)
         self.wait(0.5*mult)
 
         cell = self.array_group[ind]
         highlight = SurroundingRectangle(cell, buff=0.05, color=PURE_GREEN)
-        self.play(Create(highlight), run_time=0.4)
+        self.play(Create(highlight), run_time=0.4*mult)
         self.wait(0.5*mult)
 
         square, label = cell
@@ -127,6 +127,5 @@ class SegTreeVisualization(Scene):
             Uncreate(circle),
             Uncreate(highlight),
             FadeOut(call),
-            run_time=0.75
+            run_time=0.75*mult
         )
-        self.wait(0.75)
