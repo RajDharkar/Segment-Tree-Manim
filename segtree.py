@@ -1,6 +1,7 @@
 from manim import *
 
 class SegTreeVisualization(Scene):
+    #note to self - center update better
     def construct(self):
         self.intro()
         self.showarr()
