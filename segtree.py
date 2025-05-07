@@ -146,7 +146,8 @@ class SegTreeVisualization(Scene):
             run_time=0.75*mult
         )
 
-    def query(self, ind, val, mult):
+    def query(self, left, right, mult):
         print("HI!!!!!")
+        call_str = f"query({left},{right})"
 
 
