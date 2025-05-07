@@ -6,24 +6,16 @@ class SegTreeVisualization(Scene):
         self.intro()
         self.showarr()
         self.display_functions()
-        self.update_segtree(6, 108) 
-        self.wait(1.5)
-        self.updsegtree(7, 7, 0.8)
-        self.wait(0.75)
-        self.updsegtree(8, 9, 0.7)
-        self.wait(0.25)
-        self.updsegtree(2, 99, 0.5)
-        self.wait(0.25)
-        self.updsegtree(4, 11, 0.3)
-        self.wait(0.25)
-        self.updsegtree(1, 5, 0.3)
-        self.wait(0.25)
-        self.updsegtree(3, 6, 0.3)
-        self.wait(0.25)
-        self.updsegtree(5, 0, 0.2)
-        self.wait(0.25)
-        self.updsegtree(0, 1, 0.2)
-        self.wait(0.25)
+
+        updates = [[7, 7, 0.8], [8, 9, 0.7], [2, 99, 0.5], [4, 11, 0.3], [1, 5, 0.3], [3, 6, 0.3], [5, 0, 0.3], [0, 1, 0.2]]
+        wait_time = 1.5
+
+        for [a, b, c] in updates:
+            self.updsegtree(a, b, c)
+            self.wait(wait_time)
+            wait_time /= 2
+
+        # self.play(Uncreate(self.line))
 
     def intro(self):
         beginning_intro = Text("Sum Query Segment Tree", font_size=48)
@@ -46,10 +38,10 @@ class SegTreeVisualization(Scene):
 
         for idx, value in enumerate(array_values):
             square = Square(side_length=1)
-            label = Text(str(value)).scale(0.7).move_to(square.get_center())
+            label = Tex(str(value)).scale(0.7).move_to(square.get_center())
             element = VGroup(square, label)
             elements.append(element)
-            index = Text(str(idx)).scale(0.5).set_color(BLUE)
+            index = Tex(str(idx)).scale(0.5).set_color(BLUE)
             indexes.append(index)
 
         array_group = VGroup(*elements).arrange(buff=0)
@@ -69,21 +61,46 @@ class SegTreeVisualization(Scene):
         self.index_group = index_group
 
     def display_functions(self):
-        self.update_func = Text("update(index, value)", font_size=24).set_color(WHITE)
-        self.query_func = Text("query(left, right)", font_size=24).set_color(WHITE)
-        function_group = VGroup(self.update_func, self.query_func).arrange(RIGHT, buff=2)
+        self.update_func = Tex("update(index, value)", font_size=40).set_color(WHITE)
+        self.query_func = Tex("query(left, right)", font_size=40).set_color(WHITE)
+        function_group = VGroup(self.update_func, self.query_func).arrange(RIGHT, buff=3.5)
+        function_group.center()
         function_group.to_edge(UP)
-        self.play(Write(function_group))
-        self.wait(0.5)
-    def update_segtree(self, ind, val):
-        self.updsegtree(ind, val, 1)
+        # self.play(Write(function_group))
+        letn = Tex(r"Let n be the size of the segment tree", font_size=40)
+        let_n = Tex(r"The following functions are all $O(\log{}n).$", font_size=40)
+        # line2_part1 = Text("Then", font_size=28)
+        # update_call = Text("update()", font_size=28, color=WHITE, slant = ITALIC, font="Arial Bold")
+        # line2_part2 = Text("and", font_size=28)
+        # query_call = Text("query()", font_size=28, color=WHITE, slant= ITALIC, font="Arial Bold")
+        # line2_part3 = Text("run in", font_size=28)
+        # log_complexity = Text("O(log n)", font_size=30, color=WHITE, slant = ITALIC, font="Arial Bold")
+
+
+        # line2 = VGroup(line2_part1, update_call, line2_part2, query_call, line2_part3, log_complexity).arrange(RIGHT, buff=0.3)
+        self.top_text = VGroup(letn).arrange(DOWN, buff=0.5)
+        self.top_text.to_edge(ORIGIN)
+        self.top_text.shift(UP*0.5)
+        let_n.next_to(self.top_text, DOWN*0.5)
+        self.play(Write(self.top_text, reverse=True, run_time = 1, remover=False), Write(self.top_text, reverse=False, run_time = 1))
+        self.wait(4)
+        self.play(FocusOn(VGroup(letn, let_n), run_time=0.5))
+        self.play(ReplacementTransform(VGroup(letn, let_n), function_group))
+        # time_complexity = Tex(r"$O(\log{}n)$", font_size=40)
+        # self.play(time_complexity.animate.to_edge(UP))
+        
+
+        # self.play(self.top_text.animate.to_edge(UP))
+        # self.line = Line(start=LEFT, end=RIGHT, buff=2)
+        # self.play(Create(self.line))
+        # self.wait(0.5)
 
     def updsegtree(self, ind, val, mult):
         call_str = f"update({ind}, {val})"
         t2c = {str(ind): BLUE, str(val): PURE_GREEN}
         call = Text(call_str, font_size=28, t2c=t2c)
         
-        call.next_to(self.update_func, DOWN, buff=0.3)
+        call.next_to(self.update_func, DOWN, buff=0.2)
         self.add(call)
         self.wait(0.5*mult)
 
@@ -130,3 +147,8 @@ class SegTreeVisualization(Scene):
             FadeOut(call),
             run_time=0.75*mult
         )
+
+    def query(self, ind, val, mult):
+        print("HI!!!!!")
+
+
