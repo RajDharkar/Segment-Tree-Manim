@@ -7,7 +7,7 @@ class SegTreeVisualization(Scene):
         self.showarr()
         self.display_functions()
 
-        updates = [[7, 7, 0.8], [8, 9, 0.7], [2, 99, 0.5], [4, 11, 0.3], [1, 5, 0.3], [3, 6, 0.3], [5, 0, 0.3], [0, 1, 0.2]]
+        updates = [[7, 3, 0.8], [8, 9, 0.7], [2, 99, 0.5], [4, 11, 0.3], [1, 5, 0.3], [3, 6, 0.3], [5, 0, 0.3], [0, 1, 0.2]]
         wait_time = 1.5
 
         for [a, b, c] in updates:
@@ -68,7 +68,7 @@ class SegTreeVisualization(Scene):
         function_group.to_edge(UP)
         # self.play(Write(function_group))
         letn = Tex(r"Let n be the size of the segment tree", font_size=40)
-        let_n = Tex(r"The following functions are all $O(\log{}n).$", font_size=40)
+        let_n = Tex(r"The following functions are all $O(\log{}n)$.", font_size=40)
         # line2_part1 = Text("Then", font_size=28)
         # update_call = Text("update()", font_size=28, color=WHITE, slant = ITALIC, font="Arial Bold")
         # line2_part2 = Text("and", font_size=28)
@@ -78,14 +78,12 @@ class SegTreeVisualization(Scene):
 
 
         # line2 = VGroup(line2_part1, update_call, line2_part2, query_call, line2_part3, log_complexity).arrange(RIGHT, buff=0.3)
-        self.top_text = VGroup(letn).arrange(DOWN, buff=0.5)
-        self.top_text.to_edge(ORIGIN)
+        self.top_text = VGroup(letn, let_n).arrange(DOWN, buff=0.5)
         self.top_text.shift(UP*0.5)
-        let_n.next_to(self.top_text, DOWN*0.5)
-        self.play(Write(self.top_text, reverse=True, remover=False), Write(self.top_text, reverse=False))
+        self.play(Write(letn, reverse=True, remover=False), Write(let_n, reverse=False))
         self.wait(4)
-        self.play(FocusOn(VGroup(letn, let_n), run_time=0.5))
-        self.play(ReplacementTransform(VGroup(letn, let_n), function_group))
+        self.play(FocusOn(self.top_text, run_time=0.5))
+        self.play(ReplacementTransform(self.top_text, function_group))
         # time_complexity = Tex(r"$O(\log{}n)$", font_size=40)
         # self.play(time_complexity.animate.to_edge(UP))
         
