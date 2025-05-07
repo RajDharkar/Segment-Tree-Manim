@@ -82,7 +82,7 @@ class SegTreeVisualization(Scene):
         self.top_text.to_edge(ORIGIN)
         self.top_text.shift(UP*0.5)
         let_n.next_to(self.top_text, DOWN*0.5)
-        self.play(Write(self.top_text, reverse=True, run_time = 1, remover=False), Write(self.top_text, reverse=False, run_time = 1))
+        self.play(Write(self.top_text, reverse=True, remover=False), Write(self.top_text, reverse=False))
         self.wait(4)
         self.play(FocusOn(VGroup(letn, let_n), run_time=0.5))
         self.play(ReplacementTransform(VGroup(letn, let_n), function_group))
