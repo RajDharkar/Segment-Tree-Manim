@@ -10,12 +10,14 @@ class SegTreeVisualization(Scene):
         updates = [[7, 3, 0.8], [8, 9, 0.7], [2, 99, 0.5], [4, 11, 0.3], [1, 5, 0.3], [3, 6, 0.3], [5, 0, 0.3], [0, 1, 0.2]]
         wait_time = 1.5
 
-        for [a, b, c] in updates:
-            self.updsegtree(a, b, c)
-            self.wait(wait_time)
-            wait_time /= 2
+        # for [a, b, c] in updates:
+        #     self.updsegtree(a, b, c)
+        #     self.wait(wait_time)
+        #     wait_time /= 2
+        
+        self.query(0, 5)
 
-        # self.play(Uncreate(self.line))
+
 
     def intro(self):
         beginning_intro = Text("Sum Query Segment Tree", font_size=48)
@@ -39,6 +41,7 @@ class SegTreeVisualization(Scene):
         for idx, value in enumerate(array_values):
             square = Square(side_length=1)
             label = Tex(str(value)).scale(0.7).move_to(square.get_center())
+            label.v = value
             element = VGroup(square, label)
             elements.append(element)
             index = Tex(str(idx)).scale(0.5).set_color(BLUE)
@@ -135,6 +138,7 @@ class SegTreeVisualization(Scene):
         square, label = cell
         new_label = Text(str(val), font_size=24).move_to(label.get_center())
         self.play(Transform(label, new_label), run_time=0.5*mult)
+        label.v = val
         self.wait(0.5*mult)
 
         self.play(
@@ -146,8 +150,84 @@ class SegTreeVisualization(Scene):
             run_time=0.75*mult
         )
 
-    def query(self, left, right, mult):
-        print("HI!!!!!")
+    def query(self, left, right, mult=1):
+        # print("HI!!!!!")
         call_str = f"query({left},{right})"
+
+        t2c = {str(left): BLUE, str(right): BLUE}
+        query = Text(call_str, font_size=28, t2c=t2c)
+
+        query.next_to(self.query_func, DOWN, buff=0.2)
+        self.add(query)
+        self.wait(0.5 * mult)
+
+        self.play(query.animate.scale(2).move_to(ORIGIN))
+        self.wait(1 * mult)
+        
+        comma = call_str.index(",")
+        left_paren = call_str.index("(")
+        right_paren = call_str.index(")")
+   
+        underline_left = Underline(VGroup(*query[left_paren+1:comma]), color=BLUE)
+        underline_right = Underline(VGroup(*query[comma+1:right_paren]), color=BLUE)
+
+        self.play(Create(underline_left, run_time=0.4*mult),
+                  Create(underline_right, run_time=0.4*mult)
+        )
+        self.wait(0.5*mult)
+
+        left_label = self.index_group[left]
+        right_label = self.index_group[right]
+        self.play(Circumscribe(left_label, buff=0.05, color=BLUE, shape=Circle, run_time=1),
+                  Circumscribe(right_label, buff=0.05, color=BLUE, shape=Circle, run_time=1)
+        )
+        self.wait(0.5*mult)
+
+        highlights = []
+        for i in range(left, right+1):
+            element = self.array_group[i][0]
+            animate = element.copy()
+            animate.set_fill(GRAY, opacity=0.2)
+            animate.set_stroke(GRAY,width=3)
+            highlights.append(animate)
+            self.play(DrawBorderThenFill(animate), run_time=0.2)
+
+        self.wait(1)
+
+        self.play(VGroup(query, underline_left, underline_right).animate.shift(UP*1))
+        sum_expr = Tex("0", font_size=48).move_to(ORIGIN)
+        self.play(FadeIn(sum_expr))
+        current_sum = 0
+
+        for i in range(left, right + 1):
+            value = self.array_group[i][1].v
+            copy = self.array_group[i][1].copy()
+            self.play(copy.animate.move_to(UP * 1), run_time=0.4)
+
+            new_sum = current_sum + value
+            new_expr = Tex(f"{current_sum} + {value} = {new_sum}", font_size=48).move_to(ORIGIN)
+            self.play(Transform(sum_expr, new_expr), run_time=0.6)
+            current_sum = new_sum
+
+            self.play(FadeOut(copy), run_time=0.2)
+            self.wait(0.2)
+
+        # self.wait(1)
+
+        for h in highlights:
+            self.play(FadeOut(h, run_time=0.2))
+
+        self.play(FadeOut(sum_expr), FadeOut(query), Uncreate(underline_left), Uncreate(underline_right))
+
+        result_text = Tex(f"query({left},{right}) = {current_sum}", font_size=48)
+        self.play(Write(result_text, run_time=1))
+        self.wait(1)
+        self.play(FadeOut(result_text, run_time=0.5))
+        self.wait(0.5)
+
+
+
+
+
 
 
