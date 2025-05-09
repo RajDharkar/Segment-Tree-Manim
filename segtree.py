@@ -194,7 +194,7 @@ class SegTreeVisualization(Scene):
 
         self.wait(1)
 
-        self.play(VGroup(query, underline_left, underline_right).animate.shift(UP*1))
+        self.play(ShrinkToCenter(VGroup(query, underline_left, underline_right)))
         sum_expr = Tex("0", font_size=48).move_to(ORIGIN)
         self.play(FadeIn(sum_expr))
         current_sum = 0
@@ -212,18 +212,20 @@ class SegTreeVisualization(Scene):
             self.play(FadeOut(copy), run_time=0.2)
             self.wait(0.2)
 
-        # self.wait(1)
-
-        for h in highlights:
-            self.play(FadeOut(h, run_time=0.2))
-
-        self.play(FadeOut(sum_expr), FadeOut(query), Uncreate(underline_left), Uncreate(underline_right))
+        self.play(FadeOut(sum_expr))
 
         result_text = Tex(f"query({left},{right}) = {current_sum}", font_size=48)
         self.play(Write(result_text, run_time=1))
         self.wait(1)
         self.play(FadeOut(result_text, run_time=0.5))
         self.wait(0.5)
+
+        for h in highlights:
+            self.play(FadeOut(h, run_time=0.2))
+
+        self.play(FadeOut(query), Uncreate(underline_left), Uncreate(underline_right))
+
+
 
 
 
