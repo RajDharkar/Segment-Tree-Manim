@@ -30,22 +30,23 @@ class SegTreeVisualization(Scene):
         query_i = 0
 
         upd = [True, False, True, True, False, True, True, False, True, True, True, False]
-        # for i in range(len(updates) + len(queries)):
-        #     if upd[i]:
-        #         a, b, c = updates[upd_i]
-        #         self.updsegtree(a, b, c)
-        #         upd_i += 1
-        #     else:
-        #         a, b, c = queries[query_i]
-        #         self.query(a, b, c)
-        #         query_i += 1
+        for i in range(len(updates) + len(queries)):
+            if upd[i]:
+                a, b, c = updates[upd_i]
+                self.updsegtree(a, b, c)
+                upd_i += 1
+            else:
+                a, b, c = queries[query_i]
+                self.query(a, b, c)
+                query_i += 1
             
         # for [a, b, c] in updates:
         #     self.updsegtree(a, b, c)
         #     self.wait(wait_time)
         #     wait_time /= 2
         
-        self.query(0, 5)
+        # self.query(0, 5)
+        # self.updsegtree(0, 5)
 
 
 
@@ -102,8 +103,8 @@ class SegTreeVisualization(Scene):
         function_group.center()
         function_group.to_edge(UP)
         # self.play(Write(function_group))
-        letn = Tex(r"Let N = Size of the Segment Tree.", font_size=40)
-        let_n = Tex(r"The following functions are all $O(\log{}n)$.", font_size=40)
+        letn = Tex(r"Let $n =$ size of the segment tree.", font_size=40)
+        let_n = Tex(r"The following functions are all $\mathcal{O}(\log{}n)$.", font_size=40)
         # line2_part1 = Text("Then", font_size=28)
         # update_call = Text("update()", font_size=28, color=WHITE, slant = ITALIC, font="Arial Bold")
         # line2_part2 = Text("and", font_size=28)
@@ -116,10 +117,10 @@ class SegTreeVisualization(Scene):
         self.top_text = VGroup(letn, let_n).arrange(DOWN, buff=0.5)
         self.top_text.shift(UP*0.5)
         self.play(Write(letn, reverse=True, remover=False), Write(let_n, reverse=False))
-        self.wait(1)
-        self.play(Indicate(self.top_text, color=WHITE), run_time=1)
+        under_line = Underline(let_n, color=BLUE)
+        self.play(Create(under_line), run_time=0.5)
         self.wait(3)
-        self.play(ReplacementTransform(self.top_text, function_group))
+        self.play(ReplacementTransform(VGroup(self.top_text, under_line), function_group))
         # time_complexity = Tex(r"$O(\log{}n)$", font_size=40)
         # self.play(time_complexity.animate.to_edge(UP))
         
@@ -129,10 +130,10 @@ class SegTreeVisualization(Scene):
         # self.play(Create(self.line))
         # self.wait(0.5)
 
-    def updsegtree(self, ind, val, mult):
+    def updsegtree(self, ind, val, mult=1):
         call_str = f"update({ind}, {val})"
-        t2c = {str(ind): BLUE, str(val): PURE_GREEN}
-        call = Text(call_str, font_size=28, font=sa, t2c=t2c)
+        t2c = {str(ind): BLUE, str(val): RED}
+        call = Text(call_str, font_size=28, t2c=t2c)
         
         call.next_to(self.update_func, DOWN, buff=0.2)
         self.add(call)
@@ -159,12 +160,12 @@ class SegTreeVisualization(Scene):
         self.wait(0.5*mult)
 
         # val_part = call[comma+1:right_paren]
-        underline_val = Underline(VGroup(*call[comma+1:right_paren-1]), color=PURE_GREEN)
+        underline_val = Underline(VGroup(*call[comma+1:right_paren-1]), color=RED)
         self.play(Create(underline_val), run_time=0.4*mult)
         self.wait(0.5*mult)
 
         cell = self.array_group[ind]
-        highlight = SurroundingRectangle(cell, buff=0.05, color=PURE_GREEN)
+        highlight = SurroundingRectangle(cell, buff=0.05, color=RED)
         self.play(Create(highlight), run_time=0.4*mult)
         self.wait(0.5*mult)
 
@@ -263,7 +264,7 @@ class SegTreeVisualization(Scene):
         result_expr = MathTex("=", str(total), font_size=48)
         result_expr.next_to(sum_expr, RIGHT, buff=0.25)
         self.play(Write(result_expr), run_time=2)
-        self.play(VGroup(sum_expr, result_expr).animate.shift(LEFT * VGroup(sum_expr, result_expr).get_center()[0]))
+        self.play(VGroup(sum_expr, result_expr).animate.shift(LEFT * VGroup(sum_expr, result_expr).get_center()[0]), run_time=0.3)
         self.wait(1*mult)
         finalres = Tex(call_str, " = ", str(total), font_size=80)
         finalres.shift(UP*0.75)
