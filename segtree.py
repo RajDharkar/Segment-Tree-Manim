@@ -7,15 +7,47 @@ class SegTreeVisualization(Scene):
         self.showarr()
         self.display_functions()
 
-        updates = [[7, 3, 0.8], [8, 9, 0.7], [2, 99, 0.5], [4, 11, 0.3], [1, 5, 0.3], [3, 6, 0.3], [5, 0, 0.3], [0, 1, 0.2]]
+        updates = [
+            [7, 3, 0.8], 
+            [8, 9, 0.7], 
+            [2, 99, 0.5], 
+            [4, 11, 0.3], 
+            [1, 5, 0.3], 
+            [3, 6, 0.3], 
+            [5, 0, 0.3], 
+            [0, 1, 0.2]
+        ]
+        queries = [
+            [0, 11, 0.9],
+            [5, 11, 0.6],
+            [1, 6, 0.4],
+            [3, 5, 1],
+        ]
+        
         wait_time = 1.5
 
+        upd_i = 0
+        query_i = 0
+
+        upd = [True, False, True, True, False, True, True, False, True, True, True, False]
+        # for i in range(len(updates) + len(queries)):
+        #     if upd[i]:
+        #         a, b, c = updates[upd_i]
+        #         self.updsegtree(a, b, c)
+        #         upd_i += 1
+        #     else:
+        #         a, b, c = queries[query_i]
+        #         self.query(a, b, c)
+        #         query_i += 1
+            
         # for [a, b, c] in updates:
         #     self.updsegtree(a, b, c)
         #     self.wait(wait_time)
         #     wait_time /= 2
         
         self.query(0, 5)
+
+
 
 
 
@@ -54,7 +86,7 @@ class SegTreeVisualization(Scene):
 
         full_group = VGroup(array_group, index_group).move_to(ORIGIN)
         for element, idx_label in zip(array_group, index_group):
-            self.play(FadeIn(element, run_time=0.3), FadeIn(idx_label, run_time=0.3))
+            self.play(FadeIn(element, run_time=0.15), FadeIn(idx_label, run_time=0.15))
         
         self.play(full_group.animate.shift(DOWN * 2.5))
         self.play(FadeOut(self.usage_group))
@@ -70,13 +102,13 @@ class SegTreeVisualization(Scene):
         function_group.center()
         function_group.to_edge(UP)
         # self.play(Write(function_group))
-        letn = Tex(r"Let n be the size of the segment tree", font_size=40)
+        letn = Tex(r"Let N = Size of the Segment Tree.", font_size=40)
         let_n = Tex(r"The following functions are all $O(\log{}n)$.", font_size=40)
         # line2_part1 = Text("Then", font_size=28)
         # update_call = Text("update()", font_size=28, color=WHITE, slant = ITALIC, font="Arial Bold")
         # line2_part2 = Text("and", font_size=28)
         # query_call = Text("query()", font_size=28, color=WHITE, slant= ITALIC, font="Arial Bold")
-        # line2_part3 = Text("run in", font_size=28)
+        # line2_part3 = Text("run in", font_size=28)l
         # log_complexity = Text("O(log n)", font_size=30, color=WHITE, slant = ITALIC, font="Arial Bold")
 
 
@@ -84,8 +116,9 @@ class SegTreeVisualization(Scene):
         self.top_text = VGroup(letn, let_n).arrange(DOWN, buff=0.5)
         self.top_text.shift(UP*0.5)
         self.play(Write(letn, reverse=True, remover=False), Write(let_n, reverse=False))
-        self.wait(4)
-        self.play(FocusOn(self.top_text, run_time=0.5))
+        self.wait(1)
+        self.play(Indicate(self.top_text, color=WHITE), run_time=1)
+        self.wait(3)
         self.play(ReplacementTransform(self.top_text, function_group))
         # time_complexity = Tex(r"$O(\log{}n)$", font_size=40)
         # self.play(time_complexity.animate.to_edge(UP))
@@ -99,7 +132,7 @@ class SegTreeVisualization(Scene):
     def updsegtree(self, ind, val, mult):
         call_str = f"update({ind}, {val})"
         t2c = {str(ind): BLUE, str(val): PURE_GREEN}
-        call = Text(call_str, font_size=28, t2c=t2c)
+        call = Text(call_str, font_size=28, font=sa, t2c=t2c)
         
         call.next_to(self.update_func, DOWN, buff=0.2)
         self.add(call)
@@ -161,7 +194,7 @@ class SegTreeVisualization(Scene):
         self.add(query)
         self.wait(0.5 * mult)
 
-        self.play(query.animate.scale(2).move_to(ORIGIN))
+        self.play(query.animate.scale(2).move_to(ORIGIN + UP*0.75))
         self.wait(1 * mult)
         
         comma = call_str.index(",")
@@ -178,8 +211,8 @@ class SegTreeVisualization(Scene):
 
         left_label = self.index_group[left]
         right_label = self.index_group[right]
-        self.play(Circumscribe(left_label, buff=0.05, color=BLUE, shape=Circle, run_time=1),
-                  Circumscribe(right_label, buff=0.05, color=BLUE, shape=Circle, run_time=1)
+        self.play(Circumscribe(left_label, buff=0.05, color=BLUE, shape=Circle, run_time=1*mult),
+                  Circumscribe(right_label, buff=0.05, color=BLUE, shape=Circle, run_time=1*mult)
         )
         self.wait(0.5*mult)
 
@@ -187,46 +220,60 @@ class SegTreeVisualization(Scene):
         for i in range(left, right+1):
             element = self.array_group[i][0]
             animate = element.copy()
-            animate.set_fill(GRAY, opacity=0.2)
+            animate.set_fill(GRAY, opacity=0.25)
             animate.set_stroke(GRAY,width=3)
             highlights.append(animate)
             self.play(DrawBorderThenFill(animate), run_time=0.2)
 
-        self.wait(1)
+        self.wait(1*mult)
 
         self.play(ShrinkToCenter(VGroup(query, underline_left, underline_right)))
-        sum_expr = Tex("0", font_size=48).move_to(ORIGIN)
-        self.play(FadeIn(sum_expr))
-        current_sum = 0
+        # sum_expr = Tex("0", font_size=48).move_to(ORIGIN)
+        # self.play(FadeIn(sum_expr))
+        # current_sum = 0
 
-        for i in range(left, right + 1):
-            value = self.array_group[i][1].v
-            copy = self.array_group[i][1].copy()
-            self.play(copy.animate.move_to(UP * 1), run_time=0.4)
+        # for i in range(left, right + 1):
+        #     value = self.array_group[i][1].v
+        #     copy = self.array_group[i][1].copy()
+        #     self.play(copy.animate.move_to(UP * 1), run_time=0.4)
 
-            new_sum = current_sum + value
-            new_expr = Tex(f"{current_sum} + {value} = {new_sum}", font_size=48).move_to(ORIGIN)
-            self.play(Transform(sum_expr, new_expr), run_time=0.6)
-            current_sum = new_sum
+        #     new_sum = current_sum + value
+        #     new_expr = Tex(f"{current_sum} + {value} = {new_sum}", font_size=48).move_to(ORIGIN)
+        #     self.play(Transform(sum_expr, new_expr), run_time=0.6)
+        #     current_sum = new_sum
 
-            self.play(FadeOut(copy), run_time=0.2)
-            self.wait(0.2)
+        involved_values = [self.array_group[i][1].v for i in range(left, right + 1)]
+        
+        sum_parts = [str(involved_values[0])]
+        sum_expr = Tex(sum_parts[0], font_size=48)
+        sum_expr.move_to(ORIGIN + UP*0.75)
+        self.play(DrawBorderThenFill(sum_expr), run_time=0.5*mult)
+        self.wait(0.5*mult)
 
-        self.play(FadeOut(sum_expr))
+        for i in range(1, len(involved_values)):
+            sum_parts.append(f" + {involved_values[i]}")
 
-        result_text = Tex(f"query({left},{right}) = {current_sum}", font_size=48)
-        self.play(Write(result_text, run_time=1))
-        self.wait(1)
-        self.play(FadeOut(result_text, run_time=0.5))
-        self.wait(0.5)
+            new_sum_str = "".join(sum_parts)
+            new_expr = MathTex(new_sum_str, font_size=48)
+            new_expr.move_to(ORIGIN + UP*0.75)
+            
+            self.play(Transform(sum_expr, new_expr), run_time=0.5*mult)
+            
+        total = sum(involved_values)
+        result_expr = MathTex("=", str(total), font_size=48)
+        result_expr.next_to(sum_expr, RIGHT, buff=0.25)
+        self.play(Write(result_expr), run_time=2)
+        self.play(VGroup(sum_expr, result_expr).animate.shift(LEFT * VGroup(sum_expr, result_expr).get_center()[0]))
+        self.wait(1*mult)
+        finalres = Tex(call_str, " = ", str(total), font_size=80)
+        finalres.shift(UP*0.75)
+        self.play(ReplacementTransform(VGroup(sum_expr, result_expr), finalres))
+        self.wait(0.5*mult)
 
-        for h in highlights:
-            self.play(FadeOut(h, run_time=0.2))
+        for shaded in reversed(highlights):
+            self.play(FadeOut(shaded, run_time = 0.2))
 
-        self.play(FadeOut(query), Uncreate(underline_left), Uncreate(underline_right))
-
-
-
+        self.play(FadeOut(finalres))
 
 
 
