@@ -1,4 +1,5 @@
 from manim import *
+from manim.mobject.text.text_mobject import remove_invisible_chars
 
 class SegTreeVisualization(Scene):
     def construct(self):
@@ -6,59 +7,408 @@ class SegTreeVisualization(Scene):
         self.showarr()
         self.display_functions()
 
+        updates = [
+            [7, 3, 0.8], 
+            [8, 9, 0.7], 
+            [2, 99, 0.5], 
+            [4, 11, 0.3], 
+            [1, 5, 0.3], 
+            [3, 6, 0.3], 
+            [5, 0, 0.3], 
+            [0, 1, 0.2]
+        ]
+        queries = [
+            [0, 11, 0.9],
+            [5, 11, 0.6],
+            [1, 6, 0.4],
+            [3, 5, 1],
+        ]
+        
+        wait_time = 1.5
+
+        upd_i = 0
+        query_i = 0
+
+        upd = [True, False, True, True, False, True, True, False, True, True, True, False]
+        for i in range(len(updates) + len(queries)):
+            if upd[i]:
+                a, b, c = updates[upd_i]
+                self.updsegtree(a, b, c)
+                upd_i += 1
+            else:
+                a, b, c = queries[query_i]
+                self.query(a, b, c)
+                query_i += 1
+            
+        # for [a, b, c] in updates:
+        #     self.updsegtree(a, b, c)
+        #     self.wait(wait_time)
+        #     wait_time /= 2
+        
+        # self.query(0, 5)
+        # self.updsegtree(0, 5)
+
+        self.wait(1)
+
+        self.clean_up()
+
     def intro(self):
-        beginning_intro = Text("Sum Query Segment Tree", font_size=64)
+        beginning_intro = Text("Sum Query Segment Tree", font_size=48)
         self.play(AddTextLetterByLetter(beginning_intro))
         self.wait(0.5)
 
-        usage = Text("Usage")
+        usage = Text("Usage", font_size=36)
         underline = Underline(usage)
-
         self.usage_group = VGroup(usage, underline)
 
         self.play(ReplacementTransform(beginning_intro, usage))
         self.play(Create(underline)) 
         self.play(self.usage_group.animate.scale(0.8).to_edge(UP))
+        self.wait(0.5)
 
     def showarr(self):
-        array_values = [0, 0, 0, 0, 0, 0, 0, 0]
+        array_values = [4, 8, 15, 16, 23, 42, 6, 0, 10, 40, 13, 12] 
         elements = []
         indexes = []
 
         for idx, value in enumerate(array_values):
             square = Square(side_length=1)
-            label = Text(str(value)).scale(0.6)
-            label.move_to(square.get_center())
+            label = Tex(str(value)).scale(0.7).move_to(square.get_center())
+            label.v = value
             element = VGroup(square, label)
             elements.append(element)
-            index = Text(str(idx)).scale(0.5).set_color(BLUE)
+            index = Tex(str(idx)).scale(0.5).set_color(BLUE)
             indexes.append(index)
 
         array_group = VGroup(*elements).arrange(buff=0)
-
         index_group = VGroup(*indexes)
         for idx_label, element in zip(index_group, array_group):
             idx_label.next_to(element, DOWN, buff=0.2)
 
         full_group = VGroup(array_group, index_group).move_to(ORIGIN)
-
         for element, idx_label in zip(array_group, index_group):
-            self.play(FadeIn(element, run_time=0.3), FadeIn(idx_label, run_time=0.3))
+            self.play(FadeIn(element, run_time=0.15), FadeIn(idx_label, run_time=0.15))
         
         self.play(full_group.animate.shift(DOWN * 2.5))
         self.play(FadeOut(self.usage_group))
+        self.wait(0.5)
+
+        self.array_group = array_group
+        self.index_group = index_group
 
     def display_functions(self):
-        update_func = Text("update(index, value)", font_size=36)
-        query_func = Text("query(left, right)", font_size=36)
-
-        update_func.set_color(BLUE)
-        query_func.set_color(BLUE)
-
-        function_group = VGroup(update_func, query_func).arrange(RIGHT, buff=2)
+        self.update_func = Tex("update(index, value)", font_size=40).set_color(WHITE)
+        self.query_func = Tex("query(left, right)", font_size=40).set_color(WHITE)
+        function_group = VGroup(self.update_func, self.query_func).arrange(RIGHT, buff=3.5)
+        function_group.center()
         function_group.to_edge(UP)
+        # self.play(Write(function_group))
+        letn = Tex(r"Let $n =$ size of the segment tree.", font_size=40)
+        let_n = Tex(r"The following functions are all $\mathcal{O}(\log{}n)$.", font_size=40)
+        # line2_part1 = Text("Then", font_size=28)
+        # update_call = Text("update()", font_size=28, color=WHITE, slant = ITALIC, font="Arial Bold")
+        # line2_part2 = Text("and", font_size=28)
+        # query_call = Text("query()", font_size=28, color=WHITE, slant= ITALIC, font="Arial Bold")
+        # line2_part3 = Text("run in", font_size=28)l
+        # log_complexity = Text("O(log n)", font_size=30, color=WHITE, slant = ITALIC, font="Arial Bold")
 
-        self.update_func = update_func
-        self.query_func = query_func
 
-        self.play(FadeIn(function_group))
+        # line2 = VGroup(line2_part1, update_call, line2_part2, query_call, line2_part3, log_complexity).arrange(RIGHT, buff=0.3)
+        self.top_text = VGroup(letn, let_n).arrange(DOWN, buff=0.5)
+        self.top_text.shift(UP*0.5)
+        self.play(Write(letn, reverse=True, remover=False), Write(let_n, reverse=False))
+        under_line = Underline(let_n, color=BLUE)
+        self.play(Create(under_line), run_time=0.5)
+        self.wait(3)
+        self.play(ReplacementTransform(VGroup(self.top_text, under_line), function_group))
+        # time_complexity = Tex(r"$O(\log{}n)$", font_size=40)
+        # self.play(time_complexity.animate.to_edge(UP))
+        
+
+        # self.play(self.top_text.animate.to_edge(UP))
+        # self.line = Line(start=LEFT, end=RIGHT, buff=2)
+        # self.play(Create(self.line))
+        # self.wait(0.5)
+
+    def updsegtree(self, ind, val, mult=1):
+        call_str = f"update({ind}, {val})"
+        t2c = {str(ind): BLUE, str(val): RED}
+        call = Text(call_str, font_size=28, t2c=t2c)
+        
+        call.next_to(self.update_func, DOWN, buff=0.2)
+        self.add(call)
+        self.wait(0.5*mult)
+
+        self.play(call.animate.scale(2).move_to(ORIGIN))
+        self.wait(1*mult)
+
+        comma = call_str.index(",")
+        left_paren = call_str.index("(")
+        right_paren = call_str.index(")")
+        # idx_part = call[left_paren+1:comma]
+   
+        underline_idx = Underline(VGroup(*call[left_paren+1:comma]), color=BLUE)
+        # self.play(Create(underline))
+        # self.wait()
+
+        self.play(Create(underline_idx), run_time=0.4*mult)
+        self.wait(0.5*mult)
+
+        index_label = self.index_group[ind]
+        circle = Circle(radius=0.2, color=BLUE).move_to(index_label)
+        self.play(Create(circle), run_time=0.4*mult)
+        self.wait(0.5*mult)
+
+        # val_part = call[comma+1:right_paren]
+        underline_val = Underline(VGroup(*call[comma+1:right_paren-1]), color=RED)
+        self.play(Create(underline_val), run_time=0.4*mult)
+        self.wait(0.5*mult)
+
+        cell = self.array_group[ind]
+        highlight = SurroundingRectangle(cell, buff=0.05, color=RED)
+        self.play(Create(highlight), run_time=0.4*mult)
+        self.wait(0.5*mult)
+
+        square, label = cell
+        new_label = Text(str(val), font_size=24).move_to(label.get_center())
+        self.play(Transform(label, new_label), run_time=0.5*mult)
+        label.v = val
+        self.wait(0.5*mult)
+
+        self.play(
+            Uncreate(underline_idx),
+            Uncreate(underline_val),
+            Uncreate(circle),
+            Uncreate(highlight),
+            FadeOut(call),
+            run_time=0.75*mult
+        )
+
+    def query(self, left, right, mult=1):
+        # print("HI!!!!!")
+        call_str = f"query({left},{right})"
+
+        t2c = {str(left): BLUE, str(right): BLUE}
+        query = Text(call_str, font_size=28, t2c=t2c)
+
+        query.next_to(self.query_func, DOWN, buff=0.2)
+        self.add(query)
+        self.wait(0.5 * mult)
+
+        self.play(query.animate.scale(2).move_to(ORIGIN + UP*0.75))
+        self.wait(1 * mult)
+        
+        comma = call_str.index(",")
+        left_paren = call_str.index("(")
+        right_paren = call_str.index(")")
+   
+        underline_left = Underline(VGroup(*query[left_paren+1:comma]), color=BLUE)
+        underline_right = Underline(VGroup(*query[comma+1:right_paren]), color=BLUE)
+
+        self.play(Create(underline_left, run_time=0.4*mult),
+                  Create(underline_right, run_time=0.4*mult)
+        )
+        self.wait(0.5*mult)
+
+        left_label = self.index_group[left]
+        right_label = self.index_group[right]
+        self.play(Circumscribe(left_label, buff=0.05, color=BLUE, shape=Circle, run_time=1*mult),
+                  Circumscribe(right_label, buff=0.05, color=BLUE, shape=Circle, run_time=1*mult)
+        )
+        self.wait(0.5*mult)
+
+        highlights = []
+        for i in range(left, right+1):
+            element = self.array_group[i][0]
+            animate = element.copy()
+            animate.set_fill(GRAY, opacity=0.25)
+            animate.set_stroke(GRAY,width=3)
+            highlights.append(animate)
+            self.play(DrawBorderThenFill(animate), run_time=0.2)
+
+        self.wait(1*mult)
+
+        self.play(ShrinkToCenter(VGroup(query, underline_left, underline_right)))
+        # sum_expr = Tex("0", font_size=48).move_to(ORIGIN)
+        # self.play(FadeIn(sum_expr))
+        # current_sum = 0
+
+        # for i in range(left, right + 1):
+        #     value = self.array_group[i][1].v
+        #     copy = self.array_group[i][1].copy()
+        #     self.play(copy.animate.move_to(UP * 1), run_time=0.4)
+
+        #     new_sum = current_sum + value
+        #     new_expr = Tex(f"{current_sum} + {value} = {new_sum}", font_size=48).move_to(ORIGIN)
+        #     self.play(Transform(sum_expr, new_expr), run_time=0.6)
+        #     current_sum = new_sum
+
+        involved_values = [self.array_group[i][1].v for i in range(left, right + 1)]
+        
+        sum_parts = [str(involved_values[0])]
+        sum_expr = Tex(sum_parts[0], font_size=48)
+        sum_expr.move_to(ORIGIN + UP*0.75)
+        self.play(DrawBorderThenFill(sum_expr), run_time=0.5*mult)
+        self.wait(0.5*mult)
+
+        for i in range(1, len(involved_values)):
+            sum_parts.append(f" + {involved_values[i]}")
+
+            new_sum_str = "".join(sum_parts)
+            new_expr = MathTex(new_sum_str, font_size=48)
+            new_expr.move_to(ORIGIN + UP*0.75)
+            
+            self.play(Transform(sum_expr, new_expr), run_time=0.5*mult)
+            
+        total = sum(involved_values)
+        result_expr = MathTex("=", str(total), font_size=48)
+        result_expr.next_to(sum_expr, RIGHT, buff=0.25)
+        self.play(Write(result_expr), run_time=2)
+        self.play(VGroup(sum_expr, result_expr).animate.shift(LEFT * VGroup(sum_expr, result_expr).get_center()[0]), run_time=0.3)
+        self.wait(1*mult)
+        finalres = Tex(call_str, " = ", str(total), font_size=80)
+        finalres.shift(UP*0.75)
+        self.play(ReplacementTransform(VGroup(sum_expr, result_expr), finalres), run_time = 1*mult)
+        self.wait(0.5*mult)
+
+        for shaded in reversed(highlights):
+            self.play(FadeOut(shaded, run_time = 0.2))
+
+        self.play(FadeOut(finalres))
+
+    def clean_up(self):
+        group = VGroup(self.array_group, self.index_group, self.update_func, self.query_func)
+        self.play(FadeOut(group), group.animate.shift(DOWN*10))
+        self.wait(0.5)
+
+class RealTree(Scene):
+    def construct(self):
+        self.create_normal_array()
+        self.create_tree_array()
+        self.create_code()
+
+    def create_code(self):
+        update_code_text = """
+        update(index, value, tree_index, tree_left, tree_right):
+            if tree_left == tree_right: //reached a root node
+                tree[tree_indez] = value
+                return
+            middle = (tree_left + tree_right) / 2
+            if index < middle: //update left child
+                update(index, value,
+                tree_index * 2, tree_left, middle)
+            else: //update right child
+                update(index, value, 
+                tree_index * 2 + 1, middle + 1, tree_right)
+            tree[tree_index] = tree[tree_index * 2] 
+            + tree[tree_index * 2 + 1]"""
+        
+        query_code_text = """
+        query(left, right, tree_index, search_left, search_right):
+            if search_right > left or search_left > right:
+                return
+            if search_left >= left && search_right <= right:
+                return tree[tree_index]
+            //INTERVAL IS PARTIALLY COVERED
+            mid = (search_left + search_right // 2)
+            query(left, right, tree_index * 2, search_left, mid)
+            query(left, right, tree_index * 2 + 1, mid + 1, search_right) 
+        """
+        self.update_code = Code(
+            code=update_code_text, 
+            background="window",
+            language="Python",
+            line_spacing=1
+        )
+
+        self.query_code = Code(
+            code=query_code_text,
+            background="window",
+            language="Python",
+            line_spacing=1
+        )
+
+        self.update_code.code = remove_invisible_chars(self.update_code.code)
+        # self.update_code.scale(0.5)
+
+        self.query_code.code = remove_invisible_chars(self.query_code.code)
+        # self.query_code.scale(0.5)
+        # self.add(self.query_code)
+        self.query_code.to_corner(UP + LEFT, buff=0.3)
+        self.update_code.to_corner(DOWN + LEFT, buff=0.3)
+
+        self.add(self.update_code.scale(0.5))
+        self.add(self.query_code.scale(0.5))
+        # self.sliding_wins = VGroup()
+        # for line in update_code.code:
+        #     self.sliding_wins.add(SurroundingRectangle(line).set_fill(YELLOW).set_opacity(0.3))
+        # def move(prev, line):
+        #     self.play(ReplacementTransform(self.sliding_wins[prev], self.sliding_wins[line]), run_time=0.3)
+
+        # for i in range(1, len(update_code.code)):
+        #     move(i-1,i)
+
+        self.wait(0.5)
+
+    def create_normal_array(self):
+        self.real_array_values = [0] * 8
+        elements = []
+        indexes = []
+        for idx, value in enumerate(self.real_array_values):
+            square = Square(side_length=0.5)
+            label = Tex(str(value)).scale(0.5).move_to(square.get_center())
+            label.v = value
+            element = VGroup(square, label)
+            index = Tex(str(idx)).scale(0.3).set_color(WHITE)
+            elements.append(element)
+            indexes.append(index)
+        array_group = VGroup(*elements).arrange(buff=0)
+        index_group = VGroup(*indexes)
+        for idx_label, element in zip(index_group, array_group):
+            idx_label.next_to(element, DOWN, buff=0.2)
+        full_group = VGroup(array_group, index_group).move_to(ORIGIN)
+        # text = Tex("Array: ")
+        # text.next_to(array_group, LEFT, buff=0.5)
+        # full_group = VGroup(text, full_group)
+        # self.play(FadeIn(full_group))
+        full_group.next_to(DOWN * 3)
+        # full_group.save_state()
+        # text = Tex("Array").move_to(ORIGIN)
+        # self.play(AddTextLetterByLetter(text, run_time=0.5))
+        # self.wait(1)
+        # self.play(Transform(text, full_group))
+        # self.wait(2)
+        # self.play(Restore(full_group))
+        self.array_group = array_group
+        self.index_group = index_group
+        self.wait(1)
+
+    def create_tree_array(self):
+        self.real_tree_values = [0] * 16
+        elements = []
+        indexes = []
+        for idx, value in enumerate(self.real_tree_values):
+            square = Square(side_length=0.5)
+            label = Tex(str(value)).scale(0.5).move_to(square.get_center())
+            label.v = value
+            element = VGroup(square, label)
+            index = Tex(str(idx)).scale(0.3).set_color(BLUE)
+            elements.append(element)
+            indexes.append(index)
+        array_group = VGroup(*elements).arrange(buff=0)
+        index_group = VGroup(*indexes)
+        for idx_label, element in zip(index_group, array_group):
+            idx_label.next_to(element, DOWN, buff=0.2)
+        full_group = VGroup(array_group, index_group).move_to(ORIGIN)
+        # for element, idx_label in zip(array_group, index_group):
+        # #     self.play(FadeIn(element, run_time=0.15), FadeIn(idx_label, run_time=0.15))
+        # text = Tex("Tree Data")
+        # full_group.save_state()
+        # self.play(Transform(full_group, text))
+        # self.wait(2)
+        # self.play(Restore(full_group))
+        # # self.play(FadeIn(full_group))
+        # self.play(full_group.animate.shift(UP * 3))
+        # self.tree_array_group = array_group
+        self.tree_index_group = index_group
+        # self.wait(1)
