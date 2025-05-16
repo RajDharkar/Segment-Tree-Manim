@@ -1,7 +1,7 @@
 from manim import *
+from manim.mobject.text.text_mobject import remove_invisible_chars
 
 class SegTreeVisualization(Scene):
-    #note to self - center update better
     def construct(self):
         self.intro()
         self.showarr()
@@ -48,9 +48,9 @@ class SegTreeVisualization(Scene):
         # self.query(0, 5)
         # self.updsegtree(0, 5)
 
+        self.wait(1)
 
-
-
+        self.clean_up()
 
     def intro(self):
         beginning_intro = Text("Sum Query Segment Tree", font_size=48)
@@ -268,7 +268,7 @@ class SegTreeVisualization(Scene):
         self.wait(1*mult)
         finalres = Tex(call_str, " = ", str(total), font_size=80)
         finalres.shift(UP*0.75)
-        self.play(ReplacementTransform(VGroup(sum_expr, result_expr), finalres))
+        self.play(ReplacementTransform(VGroup(sum_expr, result_expr), finalres), run_time = 1*mult)
         self.wait(0.5*mult)
 
         for shaded in reversed(highlights):
@@ -276,8 +276,139 @@ class SegTreeVisualization(Scene):
 
         self.play(FadeOut(finalres))
 
+    def clean_up(self):
+        group = VGroup(self.array_group, self.index_group, self.update_func, self.query_func)
+        self.play(FadeOut(group), group.animate.shift(DOWN*10))
+        self.wait(0.5)
 
+class RealTree(Scene):
+    def construct(self):
+        self.create_normal_array()
+        self.create_tree_array()
+        self.create_code()
 
+    def create_code(self):
+        update_code_text = """
+        update(index, value, tree_index, tree_left, tree_right):
+            if tree_left == tree_right: //reached a root node
+                tree[tree_indez] = value
+                return
+            middle = (tree_left + tree_right) / 2
+            if index < middle: //update left child
+                update(index, value,
+                tree_index * 2, tree_left, middle)
+            else: //update right child
+                update(index, value, 
+                tree_index * 2 + 1, middle + 1, tree_right)
+            tree[tree_index] = tree[tree_index * 2] 
+            + tree[tree_index * 2 + 1]"""
+        
+        query_code_text = """
+        query(left, right, tree_index, search_left, search_right):
+            if search_right > left or search_left > right:
+                return
+            if search_left >= left && search_right <= right:
+                return tree[tree_index]
+            //INTERVAL IS PARTIALLY COVERED
+            mid = (search_left + search_right // 2)
+            query(left, right, tree_index * 2, search_left, mid)
+            query(left, right, tree_index * 2 + 1, mid + 1, search_right) 
+        """
+        self.update_code = Code(
+            code=update_code_text, 
+            background="window",
+            language="Python",
+            line_spacing=1
+        )
 
+        self.query_code = Code(
+            code=query_code_text,
+            background="window",
+            language="Python",
+            line_spacing=1
+        )
 
+        self.update_code.code = remove_invisible_chars(self.update_code.code)
+        # self.update_code.scale(0.5)
 
+        self.query_code.code = remove_invisible_chars(self.query_code.code)
+        # self.query_code.scale(0.5)
+        # self.add(self.query_code)
+        self.query_code.to_corner(UP + LEFT, buff=0.3)
+        self.update_code.to_corner(DOWN + LEFT, buff=0.3)
+
+        self.add(self.update_code.scale(0.5))
+        self.add(self.query_code.scale(0.5))
+        # self.sliding_wins = VGroup()
+        # for line in update_code.code:
+        #     self.sliding_wins.add(SurroundingRectangle(line).set_fill(YELLOW).set_opacity(0.3))
+        # def move(prev, line):
+        #     self.play(ReplacementTransform(self.sliding_wins[prev], self.sliding_wins[line]), run_time=0.3)
+
+        # for i in range(1, len(update_code.code)):
+        #     move(i-1,i)
+
+        self.wait(0.5)
+
+    def create_normal_array(self):
+        self.real_array_values = [0] * 8
+        elements = []
+        indexes = []
+        for idx, value in enumerate(self.real_array_values):
+            square = Square(side_length=0.5)
+            label = Tex(str(value)).scale(0.5).move_to(square.get_center())
+            label.v = value
+            element = VGroup(square, label)
+            index = Tex(str(idx)).scale(0.3).set_color(WHITE)
+            elements.append(element)
+            indexes.append(index)
+        array_group = VGroup(*elements).arrange(buff=0)
+        index_group = VGroup(*indexes)
+        for idx_label, element in zip(index_group, array_group):
+            idx_label.next_to(element, DOWN, buff=0.2)
+        full_group = VGroup(array_group, index_group).move_to(ORIGIN)
+        # text = Tex("Array: ")
+        # text.next_to(array_group, LEFT, buff=0.5)
+        # full_group = VGroup(text, full_group)
+        # self.play(FadeIn(full_group))
+        full_group.next_to(DOWN * 3)
+        # full_group.save_state()
+        # text = Tex("Array").move_to(ORIGIN)
+        # self.play(AddTextLetterByLetter(text, run_time=0.5))
+        # self.wait(1)
+        # self.play(Transform(text, full_group))
+        # self.wait(2)
+        # self.play(Restore(full_group))
+        self.array_group = array_group
+        self.index_group = index_group
+        self.wait(1)
+
+    def create_tree_array(self):
+        self.real_tree_values = [0] * 16
+        elements = []
+        indexes = []
+        for idx, value in enumerate(self.real_tree_values):
+            square = Square(side_length=0.5)
+            label = Tex(str(value)).scale(0.5).move_to(square.get_center())
+            label.v = value
+            element = VGroup(square, label)
+            index = Tex(str(idx)).scale(0.3).set_color(BLUE)
+            elements.append(element)
+            indexes.append(index)
+        array_group = VGroup(*elements).arrange(buff=0)
+        index_group = VGroup(*indexes)
+        for idx_label, element in zip(index_group, array_group):
+            idx_label.next_to(element, DOWN, buff=0.2)
+        full_group = VGroup(array_group, index_group).move_to(ORIGIN)
+        # for element, idx_label in zip(array_group, index_group):
+        # #     self.play(FadeIn(element, run_time=0.15), FadeIn(idx_label, run_time=0.15))
+        # text = Tex("Tree Data")
+        # full_group.save_state()
+        # self.play(Transform(full_group, text))
+        # self.wait(2)
+        # self.play(Restore(full_group))
+        # # self.play(FadeIn(full_group))
+        # self.play(full_group.animate.shift(UP * 3))
+        # self.tree_array_group = array_group
+        self.tree_index_group = index_group
+        # self.wait(1)
