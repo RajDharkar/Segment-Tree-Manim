@@ -1,5 +1,5 @@
-from manim import *
-from manim.mobject.text.text_mobject import remove_invisible_chars
+from manim import * 
+from manim.mobject.text.text_mobject import remove_invisible_chars 
 
 class SegTreeVisualization(Scene):
     def construct(self):
