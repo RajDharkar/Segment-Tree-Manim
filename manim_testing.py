@@ -1,3 +1,3 @@
 from manim import *
 
-print(Code.styles_list)
+print(Code.get_styles_list())
