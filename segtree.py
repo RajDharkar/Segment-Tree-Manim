@@ -289,77 +289,140 @@ class RealTree(Scene):
 
     def create_code(self):
         update_code_text = """
-        update(index, value, tree_index, tree_left, tree_right):
-            if tree_left == tree_right: //reached a root node
-                tree[tree_indez] = value
+        function update(index, value, node, seg_left, seg_right)
+            if seg_left == seg_right then
+                tree[node] = value
                 return
-            middle = (tree_left + tree_right) / 2
-            if index < middle: //update left child
-                update(index, value,
-                tree_index * 2, tree_left, middle)
-            else: //update right child
-                update(index, value, 
-                tree_index * 2 + 1, middle + 1, tree_right)
-            tree[tree_index] = tree[tree_index * 2] 
-            + tree[tree_index * 2 + 1]"""
+
+            mid = (seg_left + seg_right) / 2
+
+            if index <= mid then
+                update(index, value, 2 * node, seg_left, mid)
+            else
+                update(index, value, 2 * node + 1, mid + 1, seg_right)
+
+            tree[node] = tree[2 * node] + tree[2 * node + 1]"""
         
         query_code_text = """
-        query(left, right, tree_index, search_left, search_right):
-            if search_right > left or search_left > right:
-                return
-            if search_left >= left && search_right <= right:
-                return tree[tree_index]
-            //INTERVAL IS PARTIALLY COVERED
-            mid = (search_left + search_right // 2)
-            query(left, right, tree_index * 2, search_left, mid)
-            query(left, right, tree_index * 2 + 1, mid + 1, search_right) 
+        function query(left, right, node, seg_left, seg_right)
+            if seg_right < left or seg_left > right then
+                return 0
+
+            if seg_left >= left and seg_right <= right then
+                return tree[node]
+
+            mid = (seg_left + seg_right) / 2
+
+            sum_left = query(left, right, 2 * node, seg_left, mid)
+            sum_right = query(left, right, 2 * node + 1, mid + 1, seg_right)
+
+            return sum_left + sum_right"""
+
+        """
+        ['abap', 'algol', 'algol_nu', 'arduino', 'autumn', 'bw', 'borland', 'coffee', 'colorful', 'default', 'dracula', 'emacs', 'friendly_grayscale', 'friendly', 'fruity', 'github-dark', 'gruvbox-dark', 'gruvbox-light', 'igor', 'inkpot', 'lightbulb', 'lilypond', 'lovelace', 'manni', 'material', 'monokai', 'murphy', 'native', 'nord-darker', 
+        'nord', 'one-dark', 'paraiso-dark', 'paraiso-light', 'pastie', 'perldoc', 'rainbow_dash', 'rrt', 
+        'sas', 'solarized-dark', 'solarized-light', 'staroffice', 'stata-dark', 'stata-light', 'tango', 'trac', 'vim', 'vs', 'xcode', 'zenburn']
         """
         self.update_code = Code(
-            code=update_code_text, 
-            background="window",
+            code_string=update_code_text, 
+            background="rectangle",
+            formatter_style="friendly",
             language="Python",
-            line_spacing=1
+            paragraph_config={"line_spacing": 1}
         )
 
         self.query_code = Code(
-            code=query_code_text,
-            background="window",
+            code_string=query_code_text,
+            background="rectangle",
+            formatter_style="friendly",
             language="Python",
-            line_spacing=1
+            paragraph_config={"line_spacing": 1},
+
         )
+        
+        self.update_code.scale(0.35)
+        self.query_code.scale(0.4)
 
-        self.update_code.code = remove_invisible_chars(self.update_code.code)
-        # self.update_code.scale(0.5)
+        max_width = max(self.update_code.width, self.query_code.width)
+        self.update_code.stretch_to_fit_width(max_width)
+        self.query_code.stretch_to_fit_width(max_width)
 
-        self.query_code.code = remove_invisible_chars(self.query_code.code)
-        # self.query_code.scale(0.5)
-        # self.add(self.query_code)
-        self.query_code.to_corner(UP + LEFT, buff=0.3)
-        self.update_code.to_corner(DOWN + LEFT, buff=0.3)
+        self.query_code.to_corner(UL, buff=0.3)
+        self.update_code.next_to(self.query_code, DOWN, aligned_edge=RIGHT, buff=0.3)
 
-        self.add(self.update_code.scale(0.5))
-        self.add(self.query_code.scale(0.5))
-        # self.sliding_wins = VGroup()
-        # for line in update_code.code:
-        #     self.sliding_wins.add(SurroundingRectangle(line).set_fill(YELLOW).set_opacity(0.3))
-        # def move(prev, line):
-        #     self.play(ReplacementTransform(self.sliding_wins[prev], self.sliding_wins[line]), run_time=0.3)
+        self.add(self.query_code)
+        self.add(self.update_code)
 
-        # for i in range(1, len(update_code.code)):
-        #     move(i-1,i)
+        # self.wait(0.5)
+
+        left_wall = self.query_code.get_right()[0] 
+        right_wall = config.frame_x_radius 
+        # left_wall += right_wall / 2
+
+        mid_x = (left_wall + right_wall) / 2
+        mid_y = self.query_code.get_bottom()[1] + self.update_code.get_top()[1]
+        mid_y /= 2
+
+        # self.manim_print(left_wall)
+        # self.manim_print(right_wall)
+
+        self.array_group.move_to(np.array([mid_x, mid_y, 0]))
+        self.index_group.next_to(self.array_group, DOWN, buff=0.2)
+        self.add(VGroup(self.array_group, self.index_group))
 
         self.wait(0.5)
+        text_string1 = """
+        The Segment Tree isn't actually an N sized array as
+        shown earlier.
+        """
+
+        text_string2 = """Instead, it can be visualized as a 
+        binary tree, with each node representing an interval
+        on the underlying array. 
+        """
+        text = Paragraph(text_string1, font_size=20)
+        text.stretch_to_fit_width(max_width)
+        text.next_to(self.update_code, DOWN, buff=0.3)
+        
+        self.add(text)
+
+        self.play(FadeOut(self.index_group))
+
+        original_center = self.array_group.get_center()
+        self.play(
+            self.array_group.animate.scale(0.7)
+        )
+
+        self.play(self.array_group.animate.arrange(buff=0.4).move_to(original_center))
+
+        self.wait(0.5)
+        vertices = list(range(8))
+        edges = [] 
+
+        graph = Graph(
+            vertices=vertices,
+            edges=edges,
+            layout="circular",  
+            labels=True
+        )
+
+        for i, node in enumerate(graph.vertices.values()):
+            node.move_to(self.array_group[i].get_center())
+
+        self.play(ReplacementTransform(self.array_group, graph))
+        self.wait(1)
+        
 
     def create_normal_array(self):
         self.real_array_values = [0] * 8
         elements = []
         indexes = []
         for idx, value in enumerate(self.real_array_values):
-            square = Square(side_length=0.5)
-            label = Tex(str(value)).scale(0.5).move_to(square.get_center())
+            square = Square(side_length=0.8)
+            label = Tex(str(value)).scale(0.8).move_to(square.get_center())
             label.v = value
             element = VGroup(square, label)
-            index = Tex(str(idx)).scale(0.3).set_color(WHITE)
+            index = Tex(str(idx)).scale(0.6).set_color(WHITE)
             elements.append(element)
             indexes.append(index)
         array_group = VGroup(*elements).arrange(buff=0)
@@ -412,3 +475,9 @@ class RealTree(Scene):
         # self.tree_array_group = array_group
         self.tree_index_group = index_group
         # self.wait(1)
+
+    def manim_print(self, x, time=0.5):
+        text_to_print = Text(str(x))
+        self.add(text_to_print)
+        self.wait(time)
+        self.play(FadeOut(text_to_print))
