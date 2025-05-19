@@ -396,14 +396,17 @@ class RealTree(Scene):
         self.play(self.array_group.animate.arrange(buff=0.4).move_to(original_center))
 
         self.wait(0.5)
-        vertices = list(range(8))
+        vertices = [0,1,2,3,4,5,6,7]
         edges = [] 
 
+        vertex_radius = 0.2
+        VERTEX_CONFIG = {"stroke_width": 0.1, "stroke_color": WHITE, "radius" : vertex_radius, "color":BLACK, "fill_opacity": 1}
         graph = Graph(
             vertices=vertices,
             edges=edges,
             layout="circular",  
-            labels=True
+            labels=True,
+            vertex_config=VERTEX_CONFIG
         )
 
         for i, node in enumerate(graph.vertices.values()):
