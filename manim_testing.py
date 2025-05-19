@@ -38,7 +38,7 @@ class TreeBuildUp(Scene):
             width *= 2
 
         for i, level in enumerate(levels):
-            self.play(*[FadeIn(graph.vertices[v], run_time=0.05) for v in level])
+            self.play(*[FadeIn(graph.vertices[v], run_time=0.1) for v in level])
             self.wait(0.2)
 
             edge_anims = []
@@ -51,4 +51,4 @@ class TreeBuildUp(Scene):
             if edge_anims:
                 self.play(*edge_anims)
                 # self.wait(0.2)
-        self.wait(1)
+        # self.wait(1)
