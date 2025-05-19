@@ -394,28 +394,10 @@ class RealTree(Scene):
         )
 
         self.play(self.array_group.animate.arrange(buff=0.4).move_to(original_center))
-
-        self.wait(0.5)
-        vertices = [0,1,2,3,4,5,6,7]
-        edges = [] 
-
-        vertex_radius = 0.2
-        VERTEX_CONFIG = {"stroke_width": 0.1, "stroke_color": WHITE, "radius" : vertex_radius, "color":BLACK, "fill_opacity": 1}
-        graph = Graph(
-            vertices=vertices,
-            edges=edges,
-            layout="circular",  
-            labels=True,
-            vertex_config=VERTEX_CONFIG
-        )
-
-        for i, node in enumerate(graph.vertices.values()):
-            node.move_to(self.array_group[i].get_center())
-
-        self.play(ReplacementTransform(self.array_group, graph))
+        self.build_graph()
         self.wait(1)
 
-     def build_graph(self):
+    def build_graph(self):
         n = 8
         self.vertices = list(range(2 * n - 1))
         self.edges = []
@@ -454,7 +436,7 @@ class RealTree(Scene):
         for i, level in enumerate(levels):
             # self.play(*[FadeIn(graph.vertices[v], run_time=0.1) for v in level])
             for v in reversed(level):
-                self.play(Create(self.graph.vertices[v], run_time=0.2))
+                self.play(Create(self.graph.vertices[v] if i != 0 else ReplacementTransform(self.array_group[i], self.graph.vertices[v]), run_time=0.2))
             self.wait(0.2)
 
             edge_anims = []
