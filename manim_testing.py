@@ -8,8 +8,8 @@ class TreeBuildUp(Scene):
         for i in range(n - 1):
             left = 2 * i + 1
             right = 2 * i + 2
-            edges.append((i, left))
-            edges.append((i, right))
+            edges.append((left, i))
+            edges.append((right, i))
 
         graph = Graph(
             vertices=vertices,
