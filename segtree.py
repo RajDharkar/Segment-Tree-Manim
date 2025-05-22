@@ -373,17 +373,22 @@ class RealTree(Scene):
         self.wait(0.5)
         text_string1 = """
         The Segment Tree isn't actually an N sized array as
-        shown earlier.
-        """
-
-        text_string2 = """Instead, it can be visualized as a 
-        binary tree, with each node representing an interval
+        shown earlier. Instead, it can be visualized as a 
+        binary tree, with each node representing an interval 
         on the underlying array. 
         """
+
+        # text_string2 = "Instead, it can be visualized as a binary tree, \nwith each node representing an intervalon the underlying array. """
+
         text = Paragraph(text_string1, font_size=20)
         text.stretch_to_fit_width(max_width)
         text.next_to(self.update_code, DOWN, buff=0.3)
         
+
+        # newtext = Paragraph(text_string1, font_size=20)
+        # newtext.stretch_to_fit_width(max_width)
+        # newtext.next_to(self.update_code, DOWN, buff=0.3)
+
         self.add(text)
 
         self.play(FadeOut(self.index_group))
@@ -394,10 +399,18 @@ class RealTree(Scene):
         )
 
         self.play(self.array_group.animate.arrange(buff=0.4).move_to(original_center))
+        # self.play(
+        #     LaggedStart(
+        #         Transform(text, newtext),
+        #         lag_ratio=1
+        #     )
+        # )
         self.build_graph()
         self.wait(1)
 
     def build_graph(self):
+        self.array_group_copy = self.array_group.copy()
+        self.play(self.array_group.animate.shift(UP*2.3))
         n = 8
         self.vertices = list(range(2 * n - 1))
         self.edges = []
@@ -412,7 +425,7 @@ class RealTree(Scene):
             edges=self.edges,
             layout="tree",
             layout_config={"root_vertex": 0},
-            layout_scale=(4,2),  # Fixed to be scalar
+            layout_scale=(3.5,1.8), 
             labels={v: MathTex("0", font_size=20) for v in self.vertices},
             vertex_config={
                 "stroke_width": 2,
@@ -422,7 +435,10 @@ class RealTree(Scene):
                 "fill_opacity": 1,
             }
         )
+        self.array_group_copy.set_opacity(0)
+        self.graph.move_to(self.array_group_copy.get_bottom() + DOWN * 0.23)
 
+        self.play(self.array_group_copy.animate.shift(UP*2))
         self.wait(0.5)
 
         levels = []
@@ -435,8 +451,13 @@ class RealTree(Scene):
 
         for i, level in enumerate(levels):
             # self.play(*[FadeIn(graph.vertices[v], run_time=0.1) for v in level])
-            for v in reversed(level):
-                self.play(Create(self.graph.vertices[v] if i != 0 else ReplacementTransform(self.array_group[i], self.graph.vertices[v]), run_time=0.2))
+            for ind, v in enumerate(reversed(level)):
+                if i == 0:
+                    self.play(ReplacementTransform(self.array_group_copy[ind], self.graph.vertices[v]), run_time=0.2)
+                else:
+                    self.play(Create(self.graph.vertices[v]), run_time=0.2)
+                # self.play(Create(self.graph.vertices[v] if i != 0 else ReplacementTransform(self.array_group[i], self.graph.vertices[v]), run_time=0.2))
+                # self.play(Create(self.graph.vertices[v]), run_time=0.2)
             self.wait(0.2)
 
             edge_anims = []
@@ -447,7 +468,7 @@ class RealTree(Scene):
                     if edge in self.graph.edges:
                         edge_anims.append(Create(self.graph.edges[edge]))
             if edge_anims:
-                self.play(*edge_anims)
+                self.play(*edge_anims, run_time=0.3)
                 # self.wait(0.2)
         # self.wait(1)
         
