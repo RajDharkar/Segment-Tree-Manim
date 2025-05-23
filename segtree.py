@@ -1,6 +1,6 @@
 from manim import * 
 from manim.mobject.text.text_mobject import remove_invisible_chars 
-
+config.disable_caching=True
 class SegTreeVisualization(Scene):
     def construct(self):
         self.intro()
@@ -281,6 +281,19 @@ class SegTreeVisualization(Scene):
         self.play(FadeOut(group), group.animate.shift(DOWN*10))
         self.wait(0.5)
 
+class myLabeledDot(VGroup):
+    def __init__(self, label=None, radius=None, dotcolor=BLACK, labelcolor=WHITE, **kwargs):
+        super().__init__(**kwargs)
+        if isinstance(label, str):
+            self.rendered_label = MathTex(label, color=WHITE)
+        else:
+            self.rendered_label = label
+        if radius is None:
+            radius = 0.1 + max(self.rendered_label.width, self.rendered_label.height) / 2
+        self.dot = Dot(radius=radius, color=dotcolor, stroke_color=WHITE, stroke_width=2)
+        self.rendered_label.move_to(self.dot.get_center()).set_color(labelcolor)
+        self.add(self.dot,self.rendered_label)
+        
 class RealTree(Scene):
     def construct(self):
         self.create_normal_array()
@@ -297,9 +310,11 @@ class RealTree(Scene):
             mid = (seg_left + seg_right) / 2
 
             if index <= mid then
-                update(index, value, 2 * node, seg_left, mid)
+                update(index, value, 2 * node, 
+                seg_left, mid)
             else
-                update(index, value, 2 * node + 1, mid + 1, seg_right)
+                update(index, value, 2 * node + 1, 
+                mid + 1, seg_right)
 
             tree[node] = tree[2 * node] + tree[2 * node + 1]"""
         
@@ -313,8 +328,11 @@ class RealTree(Scene):
 
             mid = (seg_left + seg_right) / 2
 
-            sum_left = query(left, right, 2 * node, seg_left, mid)
-            sum_right = query(left, right, 2 * node + 1, mid + 1, seg_right)
+            sum_left = query(left, right, 2 * node, 
+            seg_left, mid)
+            
+            sum_right = query(left, right, 2 * node + 1, 
+            mid + 1, seg_right)
 
             return sum_left + sum_right"""
 
@@ -343,11 +361,12 @@ class RealTree(Scene):
         self.update_code.scale(0.35)
         self.query_code.scale(0.4)
 
-        max_width = max(self.update_code.width, self.query_code.width)
+        max_width = max(self.update_code.width, self.query_code.width) + 1
         self.update_code.stretch_to_fit_width(max_width)
         self.query_code.stretch_to_fit_width(max_width)
+        
 
-        self.query_code.to_corner(UL, buff=0.3)
+        self.query_code.to_corner(UL, buff=0.2)
         self.update_code.next_to(self.query_code, DOWN, aligned_edge=RIGHT, buff=0.3)
 
         self.add(self.query_code)
@@ -382,7 +401,7 @@ class RealTree(Scene):
 
         text = Paragraph(text_string1, font_size=20)
         text.stretch_to_fit_width(max_width)
-        text.next_to(self.update_code, DOWN, buff=0.3)
+        text.next_to(self.update_code, DOWN, buff=0.2)
         
 
         # newtext = Paragraph(text_string1, font_size=20)
@@ -407,6 +426,53 @@ class RealTree(Scene):
         # )
         self.build_graph()
         self.wait(1)
+        
+        self.segment_map = {}
+        def recurmap(node=0, l=0, r=7):
+            self.segment_map[node] = (l, r)
+            if l == r:
+                return
+            mid = (l + r) // 2
+            recurmap(2*node+2, l, mid)
+            recurmap(2*node+1, mid+1, r)
+        recurmap()
+        
+        self.traverse_and_highlight(0)
+
+    def highlight(self, l, r, node, color=BLUE, opacity=0.4, duration=0.3):
+        node_group = self.graph.vertices[node]         
+        dot = node_group[0] 
+        original_color = dot.get_fill_color()
+        original_opacity = dot.get_fill_opacity()
+        self.play(dot.animate.set_fill(color=color, opacity=opacity), run_time=duration)
+        
+        original_colors = []
+        original_opacities = []
+        anims = []
+        for i in range(l, r + 1):
+            square= self.array_group[i][0] 
+            original_colors.append(square.get_fill_color())
+            original_opacities.append(square.get_fill_opacity())
+            anims.append(square.animate.set_fill(color=color, opacity=opacity))
+        self.play(*anims, run_time=duration)
+        self.wait(0.3)
+        anims = []
+        for i in range(l, r + 1):
+            square, label = self.array_group[i]
+            anims.append(square.animate.set_fill(color=original_colors[i - l], opacity=original_opacities[i - l]))
+        self.play(*anims, run_time= duration / 2)    
+        
+        self.play(dot.animate.set_fill(color=original_color, opacity=original_opacity), run_time=duration)   
+    def traverse_and_highlight(self, node=0):
+        if node not in self.segment_map:
+            return
+        l, r = self.segment_map[node]
+        # self.highlight_tree_node(node)
+        self.highlight(l, r, node)
+        if l != r:
+            self.wait(0.3)
+            self.traverse_and_highlight(2 * node + 1)
+            self.traverse_and_highlight(2 * node + 2)
 
     def build_graph(self):
         self.array_group_copy = self.array_group.copy()
@@ -433,7 +499,8 @@ class RealTree(Scene):
                 "radius": 0.2,
                 "color": BLACK,
                 "fill_opacity": 1,
-            }
+            },
+            vertex_type=myLabeledDot
         )
         self.array_group_copy.set_opacity(0)
         self.graph.move_to(self.array_group_copy.get_bottom() + DOWN * 0.23)
@@ -453,9 +520,11 @@ class RealTree(Scene):
             # self.play(*[FadeIn(graph.vertices[v], run_time=0.1) for v in level])
             for ind, v in enumerate(reversed(level)):
                 if i == 0:
+                    # self.play(ReplacementTransform(self.array_group_copy[ind], self.graph.vertices[v]), run_time=0.05)
                     self.play(ReplacementTransform(self.array_group_copy[ind], self.graph.vertices[v]), run_time=0.2)
                 else:
                     self.play(Create(self.graph.vertices[v]), run_time=0.2)
+                    # self.play(Create(self.graph.vertices[v]), run_time=0.05)
                 # self.play(Create(self.graph.vertices[v] if i != 0 else ReplacementTransform(self.array_group[i], self.graph.vertices[v]), run_time=0.2))
                 # self.play(Create(self.graph.vertices[v]), run_time=0.2)
             self.wait(0.2)
@@ -466,13 +535,22 @@ class RealTree(Scene):
                 if parent is not None:
                     edge = (parent, v) if (parent, v) in self.graph.edges else (v, parent)
                     if edge in self.graph.edges:
+                        # edge_anims.append(Create(self.graph.edges[edge], run_time=0.05))
                         edge_anims.append(Create(self.graph.edges[edge]))
             if edge_anims:
+                # self.play(*edge_anims, run_time=0.05)
                 self.play(*edge_anims, run_time=0.3)
-                # self.wait(0.2)
-        # self.wait(1)
-        
+                self.wait(0.2)
+    
+        self.graph_index_group = []
+        for idx, v in enumerate(self.vertices):
+            graph_index = MathTex(str(idx), font_size=15, color=BLUE)
+            graph_index.next_to(self.graph.vertices[v], DOWN if idx > 6 else UP, buff=0.1)
+            self.graph_index_group.append(graph_index)
+        self.play(*[FadeIn(label) for label in self.graph_index_group], run_time=0.3)
+        # self.play(*[FadeIn(label) for label in self.graph_index_group], run_time=0.05)
 
+        # self.wait(1)
     def create_normal_array(self):
         self.real_array_values = [0] * 8
         elements = []
