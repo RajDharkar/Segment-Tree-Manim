@@ -56,3 +56,11 @@ class TreeBuildUp(Scene):
                 self.play(*edge_anims)
                 # self.wait(0.2)
         # self.wait(1)
+        self.graph_index_group = []
+        self.play(FadeIn(Circle(radius=2)))
+
+        for idx, v in enumerate(self.vertices):
+            graph_index = MathTex(str(idx), font_size=15, color=BLUE)
+            graph_index.next_to(self.graph.vertices[v], DOWN, buff=0.1)
+            self.graph_index_group.append(graph_index)
+        self.play(*[FadeIn(label) for label in self.graph_index_group], run_time=0.5)
