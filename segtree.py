@@ -443,7 +443,9 @@ class RealTree(Scene):
         VGroup(self.tree_array_group, self.tree_index_group).next_to(
             self.graph, DOWN, buff=0.4, aligned_edge=DOWN
         )
-    
+        
+        self.add(self.tree_array_group);
+        self.wait(1)
     def recurmap(self, node=0, l=0, r=7):
         self.segment_map[node] = (l, r)
         if l == r:
