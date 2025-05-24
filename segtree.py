@@ -410,34 +410,29 @@ class RealTree(Scene):
         self.segment_map = {}
         self.recurmap()
 
+        def highlight_text(rectangles):
+            for v in rectangles:
+                hw = v.width
+                v.stretch_to_fit_width(1e-3, about_point=v.get_left())
+                self.play(v.animate.stretch_to_fit_width(hw, about_point=v.get_left()))
+
         highlight_before_tree = VGroup(
-            BackgroundRectangle(text[0][55:89], color=BLUE, buff=0.05), 
-            BackgroundRectangle(text[0][89:111], color=BLUE, buff=0.05), 
+            BackgroundRectangle(text[0][56:73], color=BLUE, buff=0.05), 
+            BackgroundRectangle(text[0][73:94], color=BLUE, buff=0.05), 
         ).set_z_index(-2)
-
-        self.play(AnimationGroup(
-            *[GrowFromEdge(rect, edge=LEFT) for rect in highlight_before_tree],
-            lag_ratio=0.2
-        ))
-
+        highlight_text(highlight_before_tree)
         self.build_graph()
         self.wait(1)
-
         self.play(AnimationGroup(
-            *[Uncreate(rect) for rect in highlight_before_tree],
+            *[(Uncreate(rect)) for rect in highlight_before_tree],
             lag_ratio=0.1
         ))
 
         highlight_after_tree = VGroup(
-            BackgroundRectangle(text[0][111:157], color=BLUE, buff=0.05), 
-            BackgroundRectangle(text[0][157:], color=BLUE, buff=0.05),   
+            BackgroundRectangle(text[0][95:111], color=BLUE, buff=0.05), 
+            BackgroundRectangle(text[0][111:], color=BLUE, buff=0.05),   
         ).set_z_index(-2)
-
-        self.play(AnimationGroup(
-            *[GrowFromEdge(rect, edge=LEFT) for rect in highlight_after_tree],
-            lag_ratio=0.2
-        ))
-
+        highlight_text(highlight_after_tree)
         self.traverse_and_highlight(0)
 
         self.play(AnimationGroup(
@@ -448,6 +443,7 @@ class RealTree(Scene):
         VGroup(self.tree_array_group, self.tree_index_group).next_to(
             self.graph, DOWN, buff=0.4, aligned_edge=DOWN
         )
+    
     def recurmap(self, node=0, l=0, r=7):
         self.segment_map[node] = (l, r)
         if l == r:
