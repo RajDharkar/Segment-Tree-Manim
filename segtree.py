@@ -498,14 +498,16 @@ class RealTree(Scene):
         """   
 
         self.play(FadeOut(text))
-        text = Tex(
+        self.text2 = Tex(
             text_string2,
             tex_environment="minipage}{20em}"
         )       
-        text.scale_to_fit_width(max_width - 0.2)
-        text.next_to(self.update_code, DOWN, aligned_edge=LEFT, buff=0.2)
-        self.play(FadeIn(text))
+        self.text2.scale_to_fit_width(max_width - 0.2)
+        self.text2.next_to(self.update_code, DOWN, aligned_edge=LEFT, buff=0.2)
+        self.play(FadeIn(self.text2))
         self.wait(0.5)
+
+        #I think we can end this method here. It's gone far too long anyways. 
 
 
                     
