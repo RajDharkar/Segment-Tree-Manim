@@ -299,6 +299,10 @@ class RealTree(Scene):
         self.create_normal_array()
         self.create_tree_array()
         self.create_code()
+        self.tree_navigation()
+
+    def tree_navigation(self):
+        self.wait(0.5)
 
     def create_code(self):
         update_code_text = """
