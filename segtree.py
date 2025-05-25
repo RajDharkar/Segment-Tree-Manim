@@ -416,34 +416,99 @@ class RealTree(Scene):
                 v.stretch_to_fit_width(1e-3, about_point=v.get_left())
                 self.play(v.animate.stretch_to_fit_width(hw, about_point=v.get_left()))
 
-        highlight_before_tree = VGroup(
-            BackgroundRectangle(text[0][56:73], color=BLUE, buff=0.05), 
-            BackgroundRectangle(text[0][73:94], color=BLUE, buff=0.05), 
+        def underline_text(underlines):
+            for u in underlines:
+                self.play(Create(u))
+        # highlight_before_tree = VGroup(
+        #     BackgroundRectangle(text[0][55:73], color=BLUE, buff=0.05), 
+        #     BackgroundRectangle(text[0][73:94], color=BLUE, buff=0.05), 
+        # ).set_z_index(-2)
+        # highlight_text(highlight_before_tree)
+        # self.build_graph()
+        # self.wait(1)
+        # self.play(AnimationGroup(
+        #     *[(Uncreate(rect)) for rect in highlight_before_tree],
+        #     lag_ratio=0.1
+        # ))
+
+        # highlight_after_tree = VGroup(
+        #     BackgroundRectangle(text[0][95:111], color=BLUE, buff=0.05), 
+        #     BackgroundRectangle(text[0][111:], color=BLUE, buff=0.05),   
+        # ).set_z_index(-2)
+        # highlight_text(highlight_after_tree)
+        # # self.traverse_and_highlight(0)
+
+        # self.play(AnimationGroup(
+        #     *[Uncreate(rect) for rect in highlight_after_tree],
+        #     lag_ratio=0.1
+        # ))
+
+        underline_before_tree = VGroup(
+            Underline(text[0][55:73], color=BLUE, buff=0.05),
+            Underline(text[0][73:94], color=BLUE, buff=0.05)
         ).set_z_index(-2)
-        highlight_text(highlight_before_tree)
+
+        underline_text(underline_before_tree)
         self.build_graph()
-        self.wait(1)
+        self.wait(0.5)
         self.play(AnimationGroup(
-            *[(Uncreate(rect)) for rect in highlight_before_tree],
-            lag_ratio=0.1
+            *[Uncreate(u) for u in underline_before_tree],
+            lag_ratio = 0.1
         ))
 
-        highlight_after_tree = VGroup(
-            BackgroundRectangle(text[0][95:111], color=BLUE, buff=0.05), 
-            BackgroundRectangle(text[0][111:], color=BLUE, buff=0.05),   
+        underline_after_tree = VGroup(
+            Underline(text[0][95:111], color=BLUE, buff=0.05),
+            Underline(text[0][111:], color=BLUE, buff=0.05)
         ).set_z_index(-2)
-        highlight_text(highlight_after_tree)
-        self.traverse_and_highlight(0)
 
+        underline_text(underline_after_tree)
+        self.traverse_and_highlight()
+
+        self.wait(0.5)
         self.play(AnimationGroup(
-            *[Uncreate(rect) for rect in highlight_after_tree],
-            lag_ratio=0.1
+            *[Uncreate(u) for u in underline_after_tree],
+            lag_ratio = 0.1
         ))
 
-        VGroup(self.tree_array_group, self.tree_index_group).next_to(
-            self.graph, DOWN, buff=0.4, aligned_edge=DOWN
+        VGroup(self.tree_array_group).move_to(
+            self.graph.get_bottom() + DOWN * 0.8
         )
-    
+
+        self.tree_index_group.next_to(self.tree_array_group, direction=DOWN, buff=0.2)
+
+        # y = VGroup(self.tree_array_group, self.tree_index_group).get_y()
+        # z = VGroup(self.tree_array_group, self.tree_index_group).get_z()
+        # VGroup(self.tree_array_group, self.tree_index_group).move_to(
+        #     [self.array_group.get_x(), y, z]
+        # )
+
+        for ind, index in enumerate(self.graph_index_group):
+            self.play(FadeIn(self.tree_array_group[ind]), run_time=0.1)
+            self.wait(max(0.05, 0.2 - (ind/12))) 
+            self.play(Circumscribe(index, shape=Circle, color=WHITE, run_time=max(0.1, 0.5 - ind/20)))
+            temp = index.copy()
+            self.play(ReplacementTransform(temp, self.tree_index_group[ind]), run_Time=max(0.1, 0.5 - ind/12))
+
+        self.add(self.tree_array_group, self.tree_index_group)
+
+        text_string2 = """
+        We can store this tree in an array of size 2 * N. Notice that 
+        the children of a node are indexed at 2 * Node and 2 * Node + 1. This
+        will be especially important in our implementation. 
+        """   
+
+        self.play(FadeOut(text))
+        text = Tex(
+            text_string2,
+            tex_environment="minipage}{20em}"
+        )       
+        text.scale_to_fit_width(max_width - 0.2)
+        text.next_to(self.update_code, DOWN, aligned_edge=LEFT, buff=0.2)
+        self.play(FadeIn(text))
+        self.wait(0.5)
+
+
+                    
     def recurmap(self, node=0, l=0, r=7):
         self.segment_map[node] = (l, r)
         if l == r:
@@ -557,8 +622,8 @@ class RealTree(Scene):
     
         self.graph_index_group = []
         for idx, v in enumerate(self.vertices):
-            graph_index = MathTex(str(idx+1), font_size=15, color=BLUE)
-            graph_index.next_to(self.graph.vertices[v], DOWN if idx > 6 else UP, buff=0.1)
+            graph_index = MathTex(str(idx+1), font_size=18, color=BLUE)
+            graph_index.next_to(self.graph.vertices[v], DOWN if idx > 6 else UP, buff=0.13)
             self.graph_index_group.append(graph_index)
         self.play(*[FadeIn(label) for label in self.graph_index_group], run_time=0.3)
         # self.play(*[FadeIn(label) for label in self.graph_index_group], run_time=0.05)
@@ -606,7 +671,7 @@ class RealTree(Scene):
             label = Tex(str(value)).scale(0.5).move_to(square.get_center())
             label.v = value
             element = VGroup(square, label)
-            index = Tex(str(idx)).scale(0.3).set_color(BLUE)
+            index = Tex(str(idx), font_size=17).set_color(BLUE)
             elements.append(element)
             indexes.append(index)
         array_group = VGroup(*elements).arrange(buff=0)
