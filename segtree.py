@@ -304,6 +304,17 @@ class RealTree(Scene):
     def tree_navigation(self):
         self.wait(0.5)
 
+
+    def underline_text(self, underlines):
+        for u in underlines:
+            self.play(Create(u))
+
+    def under(self, text, intervals):
+        ret = []
+        for a, b in intervals:
+            ret.append(Underline(text[0][a:b], color=BLUE, buff=0.05))
+        self.underline_text(ret)
+        return ret
     def create_code(self):
         update_code_text = """
         function update(index, value, node, seg_left, seg_right)
@@ -402,7 +413,7 @@ class RealTree(Scene):
             text_string1,
             tex_environment="minipage}{20em}"
         )       
-        text.scale_to_fit_width(max_width - 0.2)
+        text.scale_to_fit_width(max_width - 0.05)
         text.next_to(self.update_code, DOWN, aligned_edge=LEFT, buff=0.2)
         self.add(text)
 
@@ -420,9 +431,7 @@ class RealTree(Scene):
                 v.stretch_to_fit_width(1e-3, about_point=v.get_left())
                 self.play(v.animate.stretch_to_fit_width(hw, about_point=v.get_left()))
 
-        def underline_text(underlines):
-            for u in underlines:
-                self.play(Create(u))
+
         # highlight_before_tree = VGroup(
         #     BackgroundRectangle(text[0][55:73], color=BLUE, buff=0.05), 
         #     BackgroundRectangle(text[0][73:94], color=BLUE, buff=0.05), 
@@ -452,7 +461,7 @@ class RealTree(Scene):
             Underline(text[0][73:94], color=BLUE, buff=0.05)
         ).set_z_index(-2)
 
-        underline_text(underline_before_tree)
+        self.underline_text(underline_before_tree)
         self.build_graph()
         self.wait(0.5)
         self.play(AnimationGroup(
@@ -465,7 +474,7 @@ class RealTree(Scene):
             Underline(text[0][111:], color=BLUE, buff=0.05)
         ).set_z_index(-2)
 
-        underline_text(underline_after_tree)
+        self.underline_text(underline_after_tree)
         self.traverse_and_highlight()
 
         self.wait(0.5)
@@ -485,15 +494,7 @@ class RealTree(Scene):
         # VGroup(self.tree_array_group, self.tree_index_group).move_to(
         #     [self.array_group.get_x(), y, z]
         # )
-
-        for ind, index in enumerate(self.graph_index_group):
-            self.play(FadeIn(self.tree_array_group[ind]), run_time=0.1)
-            self.wait(max(0.05, 0.2 - (ind/12))) 
-            self.play(Circumscribe(index, shape=Circle, color=WHITE, run_time=max(0.1, 0.5 - ind/20)))
-            temp = index.copy()
-            self.play(ReplacementTransform(temp, self.tree_index_group[ind]), run_Time=max(0.1, 0.5 - ind/12))
-
-        self.add(self.tree_array_group, self.tree_index_group)
+        # self.add(self.tree_array_group, self.tree_index_group)
 
         text_string2 = """
         We can store this tree in an array of size 2 * N. Notice that 
@@ -502,15 +503,33 @@ class RealTree(Scene):
         """   
 
         self.play(FadeOut(text))
+        
         self.text2 = Tex(
             text_string2,
             tex_environment="minipage}{20em}"
         )       
-        self.text2.scale_to_fit_width(max_width - 0.2)
+        self.text2.scale_to_fit_width(max_width - 0.05)
         self.text2.next_to(self.update_code, DOWN, aligned_edge=LEFT, buff=0.2)
         self.play(FadeIn(self.text2))
         self.wait(0.5)
 
+
+        for ind, index in enumerate(self.graph_index_group):
+            self.play(FadeIn(self.tree_array_group[ind]), run_time=0.1)
+            self.wait(max(0.05, 0.2 - (ind/12))) 
+            self.play(Circumscribe(index, shape=Circle, color=WHITE, run_time=max(0.1, 0.5 - ind/20)))
+            temp = index.copy()
+            self.play(ReplacementTransform(temp, self.tree_index_group[ind]), run_Time=max(0.1, 0.5 - ind/12))
+
+        lines = self.under(self.text2, [[0, text_string2.index(".")]])
+    
+        
+        self.wait(0.5)
+        for x in lines:
+            self.play(Uncreate(x))
+        
+        self.wait(0.5)
+            
         #I think we can end this method here. It's gone far too long anyways. 
 
 
