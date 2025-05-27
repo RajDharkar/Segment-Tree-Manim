@@ -299,22 +299,107 @@ class RealTree(Scene):
         self.create_normal_array()
         self.create_tree_array()
         self.create_code()
-        self.tree_navigation()
+        self.highlight_level()
+
+    def highlight_level(self, opacity=0.7, duration=0.7):
+        underlines = self.under(
+            self.text2, 
+            [
+                [self.text_string2.index(".")+1, self.text_string2.index("at 2")-1], 
+                [46, 50]
+            ]
+        )
+        self.wait(1)
+        LEVEL_COLORS = [RED, GREEN, BLUE, PURPLE]
+        n = 8
+        vertices = list(range(2 * n - 1))
+        levels = []
+        i = 0
+        width = 1
+        while i < len(vertices):
+            levels.append(vertices[i:i+width])
+            i += width
+            width *= 2
+
+        orig_dot_colors = [self.graph.vertices[i][0].get_fill_color() for i in range(len(self.graph.vertices))]
+        orig_dot_opacities = [self.graph.vertices[i][0].get_fill_opacity() for i in range(len(self.graph.vertices))]
+        orig_sq_colors = [self.tree_array_group[i][0].get_fill_color() for i in range(len(self.tree_array_group))]
+        orig_sq_opacities = [self.tree_array_group[i][0].get_fill_opacity() for i in range(len(self.tree_array_group))]
+
+        for level_num, nodes in enumerate(levels):
+            color = LEVEL_COLORS[level_num % len(LEVEL_COLORS)]
+            dot_anims = [self.graph.vertices[node][0].animate.set_fill(color=color, opacity=opacity) for node in nodes]
+            array_anims = [self.tree_array_group[node][0].animate.set_fill(color=color, opacity=opacity) for node in nodes]
+            self.play(*dot_anims, *array_anims, run_time=duration)
+            self.wait(0.2)
+
+        self.wait(1)  
+        dot_restores = [self.graph.vertices[i][0].animate.set_fill(color=orig_dot_colors[i], opacity=orig_dot_opacities[i])
+                        for i in range(len(self.graph.vertices))]
+        array_restores = [self.tree_array_group[i][0].animate.set_fill(color=orig_sq_colors[i], opacity=orig_sq_opacities[i])
+                        for i in range(len(self.tree_array_group))]
+        self.play(*dot_restores, *array_restores, run_time=0.8)
+        self.wait(1)
+        for x in underlines:
+            self.play(Uncreate(x))
+
+
+
 
     def tree_navigation(self):
-        self.wait(0.5)
+        LEVEL_COLORS = [RED, ORANGE, YELLOW, GREEN, BLUE, PURPLE]
+        n = 8   
+        vertices = list(range(2 * n - 1))
+        i = 0
+        width = 1
+        levels = []
+        while i < len(vertices):
+            levels.append(vertices[i:i+width])
+            i += width
+            width *= 2
+
+        for level_num, nodes in enumerate(levels):
+            color = LEVEL_COLORS[level_num % len(LEVEL_COLORS)]
+            for node in nodes:
+                l, r = self.segment_map[node]
+                dot = self.graph.vertices[node][0]
+                original_color = dot.get_fill_color()
+                original_opacity = dot.get_fill_opacity()
+                self.play(dot.animate.set_fill(color=color, opacity=0.7), run_time=0.5)
+                
+                original_colors = []
+                original_opacities = []
+                anims = []
+                for i in range(l, r + 1):
+                    square = self.array_group[i][0]
+                    original_colors.append(square.get_fill_color())
+                    original_opacities.append(square.get_fill_opacity())
+                    anims.append(square.animate.set_fill(color=color, opacity=0.7))
+                self.play(*anims, run_time=0.5)
+                self.wait(0.2)
+                anims = []
+                for i in range(l, r + 1):
+                    square = self.array_group[i][0]
+                    anims.append(square.animate.set_fill(color=original_colors[i - l], opacity=original_opacities[i - l]))
+                self.play(*anims, run_time=0.3)
+                self.play(dot.animate.set_fill(color=original_color, opacity=original_opacity), run_time=0.3)
+                self.wait(0.1)
+
 
 
     def underline_text(self, underlines):
-        for u in underlines:
-            self.play(Create(u))
+        self.play(*[Create(u) for u in underlines]) 
+
+
 
     def under(self, text, intervals):
-        ret = []
-        for a, b in intervals:
-            ret.append(Underline(text[0][a:b], color=BLUE, buff=0.05))
-        self.underline_text(ret)
-        return ret
+        underlines = [
+            Underline(text[0][a:b], color=BLUE, buff=0.05).set_z_index(-2)
+            for a, b in intervals
+        ]
+        vgroup = VGroup(*underlines)
+        self.play(*[Create(u) for u in vgroup])
+        return vgroup
     def create_code(self):
         update_code_text = """
         function update(index, value, node, seg_left, seg_right)
@@ -475,7 +560,7 @@ class RealTree(Scene):
         ).set_z_index(-2)
 
         self.underline_text(underline_after_tree)
-        self.traverse_and_highlight()
+        self.tree_navigation()
 
         self.wait(0.5)
         self.play(AnimationGroup(
@@ -496,7 +581,7 @@ class RealTree(Scene):
         # )
         # self.add(self.tree_array_group, self.tree_index_group)
 
-        text_string2 = """
+        self.text_string2 = """
         We can store this tree in an array of size 2 * N. Notice that 
         the children of a node are indexed at 2 * Node and 2 * Node + 1. This
         will be especially important in our implementation. 
@@ -505,7 +590,7 @@ class RealTree(Scene):
         self.play(FadeOut(text))
         
         self.text2 = Tex(
-            text_string2,
+            self.text_string2,
             tex_environment="minipage}{20em}"
         )       
         self.text2.scale_to_fit_width(max_width - 0.05)
@@ -521,7 +606,7 @@ class RealTree(Scene):
             temp = index.copy()
             self.play(ReplacementTransform(temp, self.tree_index_group[ind]), run_Time=max(0.1, 0.5 - ind/12))
 
-        lines = self.under(self.text2, [[0, text_string2.index(".")]])
+        lines = self.under(self.text2, [[0, self.text_string2.index(".")]])
     
         
         self.wait(0.5)
@@ -531,9 +616,6 @@ class RealTree(Scene):
         self.wait(0.5)
             
         #I think we can end this method here. It's gone far too long anyways. 
-
-
-                    
     def recurmap(self, node=0, l=0, r=7):
         self.segment_map[node] = (l, r)
         if l == r:
@@ -566,16 +648,16 @@ class RealTree(Scene):
         self.play(*anims, run_time= duration / 2)    
         
         self.play(dot.animate.set_fill(color=original_color, opacity=original_opacity), run_time=duration)   
-    def traverse_and_highlight(self, node=0):
-        if node not in self.segment_map:
-            return
-        l, r = self.segment_map[node]
-        # self.highlight_tree_node(node)
-        self.highlight(l, r, node)
-        if l != r:
-            self.wait(0.3)
-            self.traverse_and_highlight(2 * node + 1)
-            self.traverse_and_highlight(2 * node + 2)
+    # def traverse_and_highlight(self, node=0):
+    #     if node not in self.segment_map:
+    #         return
+    #     l, r = self.segment_map[node]
+    #     # self.highlight_tree_node(node)
+    #     self.highlight(l, r, node)
+    #     if l != r:
+    #         self.wait(0.3)
+    #         self.traverse_and_highlight(2 * node + 1)
+    #         self.traverse_and_highlight(2 * node + 2)
 
     def build_graph(self):
         self.array_group_copy = self.array_group.copy()
@@ -688,10 +770,11 @@ class RealTree(Scene):
         self.wait(1)
 
     def create_tree_array(self):
-        self.real_tree_values = [0] * 16
+        self.real_tree_values = [0] * 15
         elements = []
         indexes = []
-        for idx, value in enumerate(self.real_tree_values):
+        for i, value in enumerate(self.real_tree_values):
+            idx = i + 1
             square = Square(side_length=0.5)
             label = Tex(str(value)).scale(0.5).move_to(square.get_center())
             label.v = value
