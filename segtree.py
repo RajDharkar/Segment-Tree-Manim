@@ -296,19 +296,40 @@ class myLabeledDot(VGroup):
         
 class RealTree(Scene):
     def construct(self):
+        text_string1 = """
+        The Segment Tree isn't actually an N sized array as
+        shown earlier. Instead, it can be visualized as a 
+        binary tree, with each node representing an interval 
+        on the underlying array. 
+        """
+        text = Tex(
+            text_string1,
+            tex_environment="minipage}{20em}"
+        )  
+
+        text_string2 = """
+        We can store this tree in an array of size 2 * N. Notice that 
+        the children of a node are indexed at 2 * Node and 2 * Node + 1. This
+        will be especially important in our implementation. 
+        """   
+        
+        text2 = Tex(
+            text_string2,
+            tex_environment="minipage}{20em}"
+        )   
+        
         self.create_normal_array()
         self.create_tree_array()
-        self.create_code()
-        self.highlight_level()
+        self.create_code(text, text2)
+        self.highlight_level(text2)
 
-    def highlight_level(self, opacity=0.7, duration=0.7):
-        underlines = self.under(
-            self.text2, 
-            [
-                [self.text_string2.index(".")+1, self.text_string2.index("at 2")-1], 
-                [46, 50]
-            ]
-        )
+    def highlight_level(self, text2, opacity=0.7, duration=0.7):
+        underline_before_tree = VGroup(
+            Underline(text2[0][36:40], color=BLUE, buff=0.05),
+            Underline(text2[0][82:110], color=BLUE, buff=0.05)
+        ).set_z_index(-2)
+        self.underline_text(underline_before_tree)
+
         self.wait(1)
         LEVEL_COLORS = [RED, GREEN, BLUE, PURPLE]
         n = 8
@@ -340,11 +361,8 @@ class RealTree(Scene):
                         for i in range(len(self.tree_array_group))]
         self.play(*dot_restores, *array_restores, run_time=0.8)
         self.wait(1)
-        for x in underlines:
+        for x in underline_before_tree:
             self.play(Uncreate(x))
-
-
-
 
     def tree_navigation(self):
         LEVEL_COLORS = [RED, ORANGE, YELLOW, GREEN, BLUE, PURPLE]
@@ -388,19 +406,21 @@ class RealTree(Scene):
 
 
     def underline_text(self, underlines):
-        self.play(*[Create(u) for u in underlines]) 
+        for x in underlines:
+            self.play(Create(x))
 
 
 
     def under(self, text, intervals):
-        underlines = [
-            Underline(text[0][a:b], color=BLUE, buff=0.05).set_z_index(-2)
-            for a, b in intervals
-        ]
-        vgroup = VGroup(*underlines)
-        self.play(*[Create(u) for u in vgroup])
+        vgroup = VGroup()
+        for a, b in intervals:
+            vgroup.add(Underline(text[0][a:b], color=BLUE, buff=0.05))
+        vgroup.set_z_index(-2)
+        for u in vgroup:
+            self.play(Create(u))
+        # self.play(*[Create(u) for u in vgroup])
         return vgroup
-    def create_code(self):
+    def create_code(self, text, text2):
         update_code_text = """
         function update(index, value, node, seg_left, seg_right)
             if seg_left == seg_right then
@@ -485,19 +505,9 @@ class RealTree(Scene):
         self.add(VGroup(self.array_group, self.index_group))
 
         # self.wait(0.5)
-        text_string1 = """
-        The Segment Tree isn't actually an N sized array as
-        shown earlier. Instead, it can be visualized as a 
-        binary tree, with each node representing an interval 
-        on the underlying array. 
-        """
 
         # # text_string2 = "Instead, it can be visualized as a binary tree, \nwith each node representing an intervalon the underlying array. """
-
-        text = Tex(
-            text_string1,
-            tex_environment="minipage}{20em}"
-        )       
+     
         text.scale_to_fit_width(max_width - 0.05)
         text.next_to(self.update_code, DOWN, aligned_edge=LEFT, buff=0.2)
         self.add(text)
@@ -560,13 +570,15 @@ class RealTree(Scene):
         ).set_z_index(-2)
 
         self.underline_text(underline_after_tree)
-        self.tree_navigation()
-
+        # self.tree_navigation()
+        self.wait(2)
         self.wait(0.5)
         self.play(AnimationGroup(
             *[Uncreate(u) for u in underline_after_tree],
             lag_ratio = 0.1
         ))
+        
+        self.play(FadeOut(text))
 
         VGroup(self.tree_array_group).move_to(
             self.graph.get_bottom() + DOWN * 0.8
@@ -580,39 +592,25 @@ class RealTree(Scene):
         #     [self.array_group.get_x(), y, z]
         # )
         # self.add(self.tree_array_group, self.tree_index_group)
-
-        self.text_string2 = """
-        We can store this tree in an array of size 2 * N. Notice that 
-        the children of a node are indexed at 2 * Node and 2 * Node + 1. This
-        will be especially important in our implementation. 
-        """   
-
-        self.play(FadeOut(text))
-        
-        self.text2 = Tex(
-            self.text_string2,
-            tex_environment="minipage}{20em}"
-        )       
-        self.text2.scale_to_fit_width(max_width - 0.05)
-        self.text2.next_to(self.update_code, DOWN, aligned_edge=LEFT, buff=0.2)
-        self.play(FadeIn(self.text2))
-        self.wait(0.5)
-
-
-        for ind, index in enumerate(self.graph_index_group):
-            self.play(FadeIn(self.tree_array_group[ind]), run_time=0.1)
-            self.wait(max(0.05, 0.2 - (ind/12))) 
-            self.play(Circumscribe(index, shape=Circle, color=WHITE, run_time=max(0.1, 0.5 - ind/20)))
-            temp = index.copy()
-            self.play(ReplacementTransform(temp, self.tree_index_group[ind]), run_Time=max(0.1, 0.5 - ind/12))
-
-        lines = self.under(self.text2, [[0, self.text_string2.index(".")]])
     
-        
+        text2.scale_to_fit_width(max_width - 0.05)
+        text2.next_to(self.update_code, DOWN, aligned_edge=LEFT, buff=0.2)
+        self.play(FadeIn(text2))
         self.wait(0.5)
-        for x in lines:
-            self.play(Uncreate(x))
+
+        underline = Underline(text2[0][0:35], color=BLUE, buff=0.05)
+        self.play(Create(underline))
+        self.wait(1)
+
+        # for ind, index in enumerate(self.graph_index_group):
+        #     self.play(FadeIn(self.tree_array_group[ind]), run_time=0.1)
+        #     self.wait(max(0.05, 0.2 - (ind/12))) 
+        #     self.play(Circumscribe(index, shape=Circle, color=WHITE, run_time=max(0.1, 0.5 - ind/20)))
+        #     temp = index.copy()
+        #     self.play(ReplacementTransform(temp, self.tree_index_group[ind]), run_Time=max(0.1, 0.5 - ind/12))
+        self.add(self.tree_array_group, self.tree_index_group)
         
+        self.play(Uncreate(underline))
         self.wait(0.5)
             
         #I think we can end this method here. It's gone far too long anyways. 

@@ -22,10 +22,10 @@ class UnderlineTest(Scene):
 
         self.play(*[Uncreate(line) for line in lines])
     def under(self, text, intervals):
-        underlines = []
+        underlines = VGroup()
         for a, b in intervals:
-            underlines.append(Underline(text[0][a:b], color=BLUE, buff=0.05))
-        vgroup = VGroup(*underlines).set_z_index(-2)
-        self.play(*[Create(u) for u in vgroup])
-        return vgroup
+            underlines.add(Underline(text[0][a:b], color=BLUE, buff=0.05))
+        underlines.set_z_index(-2)
+        self.play(*[Create(u) for u in underlines])
+        return underlines
  
