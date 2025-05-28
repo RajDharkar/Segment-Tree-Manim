@@ -321,15 +321,23 @@ class RealTree(Scene):
         self.create_normal_array()
         self.create_tree_array()
         self.create_code(text, text2)
-        self.highlight_level(text2)
+        self.highlight_level(text2, text_string2)
 
-    def highlight_level(self, text2, opacity=0.7, duration=0.7):
-        underline_before_tree = VGroup(
-            Underline(text2[0][36:40], color=BLUE, buff=0.05),
-            Underline(text2[0][82:110], color=BLUE, buff=0.05)
-        ).set_z_index(-2)
-        self.underline_text(underline_before_tree)
+    def highlight_level(self, text2, text_string2, opacity=0.7, duration=0.7):
+        # underline_before_tree = VGroup(
+        #     Underline(text2[0][32:40], color=BLUE, buff=0.05),
+        #     Underline(text2[0][60:70], color=BLUE, buff=0.05)
+        # ).set_z_index(-2)
+        # self.underline_text(underline_before_tree)
+        stripped_text = " ".join(text_string2.split())
+        notice_start = stripped_text.index("Notice")
+        at2_start = stripped_text.index("at 2")
+        dot_this_start = stripped_text.index(". This")
 
+        self.under(text2, [
+            [notice_start, at2_start - 1],
+            [at2_start, dot_this_start]
+        ])
         self.wait(1)
         LEVEL_COLORS = [RED, GREEN, BLUE, PURPLE]
         n = 8
@@ -418,7 +426,6 @@ class RealTree(Scene):
         vgroup.set_z_index(-2)
         for u in vgroup:
             self.play(Create(u))
-        # self.play(*[Create(u) for u in vgroup])
         return vgroup
     def create_code(self, text, text2):
         update_code_text = """
@@ -577,7 +584,7 @@ class RealTree(Scene):
             *[Uncreate(u) for u in underline_after_tree],
             lag_ratio = 0.1
         ))
-        
+
         self.play(FadeOut(text))
 
         VGroup(self.tree_array_group).move_to(
