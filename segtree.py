@@ -329,15 +329,10 @@ class RealTree(Scene):
         #     Underline(text2[0][60:70], color=BLUE, buff=0.05)
         # ).set_z_index(-2)
         # self.underline_text(underline_before_tree)
-        stripped_text = " ".join(text_string2.split())
-        notice_start = stripped_text.index("Notice")-10
-        at2_start = stripped_text.index("at 2")-10
-        dot_this_start = stripped_text.index(". This")-10
-
         underline_before_tree = self.under(text2, [
-            [notice_start, at2_start - 1],
-            [at2_start, dot_this_start]
-        ])
+            [37, 75],
+            [75, 95]
+        ])    
         self.wait(1)
         LEVEL_COLORS = [RED, GREEN, BLUE, PURPLE]
         n = 8
@@ -371,6 +366,8 @@ class RealTree(Scene):
         self.wait(1)
         for x in underline_before_tree:
             self.play(Uncreate(x))
+            
+        self.play(Circumscribe(text2, shape=Rectangle, buff=0.5, color=WHITE))
 
     def tree_navigation(self):
         LEVEL_COLORS = [RED, ORANGE, YELLOW, GREEN, BLUE, PURPLE]
@@ -420,6 +417,7 @@ class RealTree(Scene):
 
 
     def under(self, text, intervals):
+        print("UNDER CALLED", intervals)
         vgroup = VGroup()
         for a, b in intervals:
             print(a, b)
@@ -427,6 +425,7 @@ class RealTree(Scene):
         vgroup.set_z_index(-2)
         for u in vgroup:
             self.play(Create(u))
+        self.wait(0.5)
         return vgroup
     def create_code(self, text, text2):
         update_code_text = """
