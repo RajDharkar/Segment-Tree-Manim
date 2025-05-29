@@ -16,18 +16,19 @@ class UnderlineTest(Scene):
         self.add(tester)
 
         stripped_text = " ".join(self.text_string2.split())
+        print(stripped_text)
         a = stripped_text.index("Notice")
         b = stripped_text.index("at 2")
         c = stripped_text.index(". This")
 
         underline_before_tree = self.under(tester, [
-            [a, b - 1],
-            [b, c]
+            [37, 75],
+            [75, 95]
         ])    
 
         self.wait(1)
 
-        self.play(*[Uncreate(line) for line in underline_before_tree])
+        # self.play(*[Uncreate(line) for line in underline_before_tree])
     def under(self, text, intervals):
         vgroup = VGroup()
         for a, b in intervals:
