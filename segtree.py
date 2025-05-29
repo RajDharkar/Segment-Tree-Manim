@@ -330,11 +330,11 @@ class RealTree(Scene):
         # ).set_z_index(-2)
         # self.underline_text(underline_before_tree)
         stripped_text = " ".join(text_string2.split())
-        notice_start = stripped_text.index("Notice")
-        at2_start = stripped_text.index("at 2")
-        dot_this_start = stripped_text.index(". This")
+        notice_start = stripped_text.index("Notice")-10
+        at2_start = stripped_text.index("at 2")-10
+        dot_this_start = stripped_text.index(". This")-10
 
-        self.under(text2, [
+        underline_before_tree = self.under(text2, [
             [notice_start, at2_start - 1],
             [at2_start, dot_this_start]
         ])
@@ -422,6 +422,7 @@ class RealTree(Scene):
     def under(self, text, intervals):
         vgroup = VGroup()
         for a, b in intervals:
+            print(a, b)
             vgroup.add(Underline(text[0][a:b], color=BLUE, buff=0.05))
         vgroup.set_z_index(-2)
         for u in vgroup:
