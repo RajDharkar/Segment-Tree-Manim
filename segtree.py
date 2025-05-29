@@ -323,6 +323,13 @@ class RealTree(Scene):
         self.create_code(text, text2)
         self.highlight_level(text2, text_string2)
 
+    def update():
+        #
+        x=1
+    def query():
+        #
+        x=1
+
     def highlight_level(self, text2, text_string2, opacity=0.7, duration=0.7):
         # underline_before_tree = VGroup(
         #     Underline(text2[0][32:40], color=BLUE, buff=0.05),
@@ -367,8 +374,8 @@ class RealTree(Scene):
         for x in underline_before_tree:
             self.play(Uncreate(x))
             
-        self.play(Circumscribe(text2, shape=Rectangle, buff=0.5, color=WHITE))
-
+        self.play(Circumscribe(text2, shape=Rectangle, buff=0.2, color=WHITE))
+        self.wait(1)
     def tree_navigation(self):
         LEVEL_COLORS = [RED, ORANGE, YELLOW, GREEN, BLUE, PURPLE]
         n = 8   
