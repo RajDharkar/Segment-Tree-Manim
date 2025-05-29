@@ -2,30 +2,38 @@ from manim import *
 config.disable_caching=True
 class UnderlineTest(Scene):
     def construct(self):
-        test_string = """
-        If you're looking for random paragraphs, you've come to the 
-        right place. When a random word or a random sentence isn't 
-        quite enough, the next logical step is to find a random 
-        paragraph. We created the Random Paragraph Generator with you in mind. 
-        """
+        self.text_string2 = """
+        We can store this tree in an array of size 2 * N. Notice that 
+        the children of a node are indexed at 2 * Node and 2 * Node + 1. This
+        will be especially important in our implementation. 
+        """     
 
         tester = Tex(
-            test_string,
+            self.text_string2,
             tex_environment="minipage}{20em}"
         )       
         tester.scale_to_fit_width(5)
         self.add(tester)
 
-        lines = self.under(tester, [[test_string.index("looking"), test_string.index("paragraphs")], [test_string.index("When"), test_string.index("isn't")]])
-    
+        stripped_text = " ".join(self.text_string2.split())
+        a = stripped_text.index("Notice")
+        b = stripped_text.index("at 2")
+        c = stripped_text.index(". This")
+
+        underline_before_tree = self.under(tester, [
+            [a, b - 1],
+            [b, c]
+        ])    
+
         self.wait(1)
 
-        self.play(*[Uncreate(line) for line in lines])
+        self.play(*[Uncreate(line) for line in underline_before_tree])
     def under(self, text, intervals):
-        underlines = VGroup()
+        vgroup = VGroup()
         for a, b in intervals:
-            underlines.add(Underline(text[0][a:b], color=BLUE, buff=0.05))
-        underlines.set_z_index(-2)
-        self.play(*[Create(u) for u in underlines])
-        return underlines
- 
+            print(a, b)
+            vgroup.add(Underline(text[0][a:b], color=BLUE, buff=0.05))
+        vgroup.set_z_index(-2)
+        for u in vgroup:
+            self.play(Create(u))
+        return vgroup
