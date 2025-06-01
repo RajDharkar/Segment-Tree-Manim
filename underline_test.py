@@ -2,33 +2,34 @@ from manim import *
 config.disable_caching=True
 class UnderlineTest(Scene):
     def construct(self):
-        self.text_string2 = """
-        We can store this tree in an array of size 2 * N. Notice that 
-        the children of a node are indexed at 2 * Node and 2 * Node + 1. This
-        will be especially important in our implementation. 
-        """     
+        text_string3 = """
+        Each node is the sum of the corresponding interval on the array. Notice
+        how this means that each node is the sum of it's children. From earlier,
+        we can see that tree[node] = tree[node * 2] + tree[node * 2 + 1].
+        """  
 
-        tester = Tex(
-            self.text_string2,
+        text3 = Tex(
+            text_string3,
             tex_environment="minipage}{20em}"
         )       
-        tester.scale_to_fit_width(5)
-        self.add(tester)
+        text3.scale_to_fit_width(5)
+        self.play(Write(text3))
 
-        stripped_text = " ".join(self.text_string2.split())
-        print(stripped_text)
-        a = stripped_text.index("Notice")
-        b = stripped_text.index("at 2")
-        c = stripped_text.index(". This")
+        self.wait(2)
 
-        underline_before_tree = self.under(tester, [
-            [37, 75],
-            [75, 95]
-        ])    
-
+        index_string = "".join(text_string3.split())
+        a = index_string.index("tree[node]")
+        b = index_string.index("=tree")
+        c = index_string.index("tree[node*2]")
+        d = index_string.index("].") + 2
+        print(index_string)
+        print(a, b, c, d)
+        underline_equation = self.under(text3, [
+            [a,c], [c, d]
+        ])
         self.wait(1)
-
-        # self.play(*[Uncreate(line) for line in underline_before_tree])
+        for x in underline_equation:
+            self.play(Uncreate(x))
     def under(self, text, intervals):
         vgroup = VGroup()
         for a, b in intervals:
