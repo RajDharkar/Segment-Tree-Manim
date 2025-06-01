@@ -12,7 +12,7 @@ class UnderlineTest(Scene):
             text_string3,
             tex_environment="minipage}{20em}"
         )       
-        text3.scale_to_fit_width(5)
+        text3.scale_to_fit_width(5.859453120000001)
 
         self.play(Write(text3))
         self.add(text3)
@@ -28,7 +28,7 @@ class UnderlineTest(Scene):
         print(index_string)
         print(a, b, c, d)
         underline_equation = self.under(text3, [
-            [131,143], [143, 171]
+            [131,14], [141, 169]
         ])
         self.wait(1)
         for x in underline_equation:

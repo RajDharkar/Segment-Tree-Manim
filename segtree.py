@@ -303,7 +303,7 @@ class RealTree(Scene):
         will be especially important in our implementation. 
         """ 
 
-        text_string3 = """
+        text_string3 = r"""
         Each node is the sum of the corresponding interval on the array. Notice
         how this means that each node is the sum of it's children. From earlier,
         we can see that tree[node] = tree[node * 2] + tree[node * 2 + 1].
@@ -339,15 +339,30 @@ class RealTree(Scene):
         b = index_string.index("=tree") + 1
         c = index_string.index("tree[node*2]")
         d = index_string.index("].") + 2
-        print(index_string)
-        print(a, b, c, d)
+        # print(index_string)
+        indices = index_labels(text3[0]).set_color(RED)
+        for i in indices:
+            i.rotate(48 * DEGREES).shift(0.2 * 2)
+        self.add(indices)
         underline_equation = self.under(text3, [
-            [a,b], [c, d]
+            [131,141], [145, 160]
         ])
+        print("maxw", self.max_width)
         self.wait(1)
         for x in underline_equation:
             self.play(Uncreate(x))
-
+            
+    def under(self, text, intervals):
+        print(intervals)
+        vgroup = VGroup()
+        for a, b in intervals:
+            print(a, b)
+            vgroup.add(Underline(text[0][a:b], color=BLUE, buff=0.05))
+        vgroup.set_z_index(-2)
+        for u in vgroup:
+            self.play(Create(u))
+        return vgroup
+    
     def update(self, i, k, prevtext):
         #
         x=1
@@ -371,11 +386,6 @@ class RealTree(Scene):
         x=1
 
     def highlight_level(self, text2, text_string2, opacity=0.7, duration=0.7):
-        # underline_before_tree = VGroup(
-        #     Underline(text2[0][32:40], color=BLUE, buff=0.05),
-        #     Underline(text2[0][60:70], color=BLUE, buff=0.05)
-        # ).set_z_index(-2)
-        # self.underline_text(underline_before_tree)
         underline_before_tree = self.under(text2, [
             [37, 75],
             [75, 95]
@@ -461,22 +471,10 @@ class RealTree(Scene):
         for x in underlines:
             self.play(Create(x))
 
-
-
-    def under(self, text, intervals):
-        print(intervals)
-        vgroup = VGroup()
-        for a, b in intervals:
-            print(a, b)
-            vgroup.add(Underline(text[0][a:b], color=BLUE, buff=0.05))
-        vgroup.set_z_index(-2)
-        for u in vgroup:
-            self.play(Create(u))
-        return vgroup
     def create_code(self, text, text2):
         update_code_text = """
         function update(index, value, node, seg_left, seg_right)
-            if seg_left == seg_right then
+            if seg_left == seg_right 
                 tree[node] = value
                 return
 
