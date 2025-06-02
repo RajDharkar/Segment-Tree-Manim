@@ -272,17 +272,35 @@ class SegTreeVisualization(Scene):
         self.wait(0.5)
 
 class myLabeledDot(VGroup):
-    def __init__(self, label=None, radius=None, dotcolor=BLACK, labelcolor=WHITE, **kwargs):
+    def __init__(self, label="0", radius=0.2, dotcolor=BLACK, labelcolor=WHITE, **kwargs):
         super().__init__(**kwargs)
         if isinstance(label, str):
-            self.rendered_label = MathTex(label, color=WHITE)
+            self.label = MathTex(label, color=labelcolor)
         else:
-            self.rendered_label = label
-        if radius is None:
-            radius = 0.1 + max(self.rendered_label.width, self.rendered_label.height) / 2
+            self.label = label
+
         self.dot = Dot(radius=radius, color=dotcolor, stroke_color=WHITE, stroke_width=2)
-        self.rendered_label.move_to(self.dot.get_center()).set_color(labelcolor)
-        self.add(self.dot,self.rendered_label)
+        self.label.move_to(self.dot.get_center())
+
+        self.add(self.dot, self.label)
+
+    def set_text(self, new_text):
+        self.label = MathTex(str(new_text), color=self.label.get_color())
+        self.label.move_to(self.dot.get_center())
+        self.submobjects[1] = self.label
+
+    def get_text(self):
+        return self.label.get_tex_string()
+
+    def set_dot_color(self, color):
+        self.dot.set_color(color); return self
+
+    def set_label_color(self, color):
+        self.label.set_color(color); return self
+
+    def set_radius(self, radius):
+        self.dot.set_radius(radius); self.label.move_to(self.dot.get_center()); return self
+
         
 class RealTree(Scene):
     def construct(self):
@@ -324,6 +342,7 @@ class RealTree(Scene):
         self.create_code(text, text2)
         # self.highlight_level(text2, text_string2)
         self.explain_tree(text2, text3, text_string3)
+        self.update(0, 5, text3)
 
     def explain_tree(self, text2, text3, text_string3):
         self.wait(1)
@@ -362,38 +381,50 @@ class RealTree(Scene):
         for u in vgroup:
             self.play(Create(u))
         return vgroup
-    
     def update(self, i, k, prevtext):
-        #
-        x=1
-        display_text = MathTex(f"update({i, k})", font_size=20);
+        display_text = MathTex(f"\\text{{update}}({i}, {k})", font_size=50)
+        display_text.next_to(self.update_code, DOWN, buff=0.3)
+
+        # Save original style
+        original_color = self.array_group[i].get_fill_color()
+        original_opacity = self.array_group[i].get_fill_opacity()
+
+        self.play(self.array_group[i].animate.set_fill(color=BLUE, opacity=0.3))
+        self.wait(0.5)
         self.play(ReplacementTransform(prevtext, display_text))
-
         self.wait(1)
 
-        copy = self.array_group[i]
-        self.play(self.array_group[i].animate.set_fill(color=RED, opacity=0.7))
+        leaf_index = i + 8 - 1
+        new_leaf = myLabeledDot(str(k)).move_to(self.graph.vertices[leaf_index])
+        self.play(Transform(self.graph.vertices[leaf_index], new_leaf))
+        self.wait(0.5)
 
-        self.wait(1)
+        def get_label_value(vertex):
+            lbl = vertex.label
+            if isinstance(lbl, MathTex):
+                # Join all tex strings inside MathTex parts (in case of multi-part labels)
+                try:
+                    return int("".join(m.get_tex_string() for m in lbl))
+                except Exception:
+                    return 0
+            else:
+                try:
+                    return int(str(lbl))
+                except Exception:
+                    return 0
 
+        v = leaf_index
+        while v > 0:
+            parent = (v - 1) // 2
+            left = 2 * parent + 1
+            right = 2 * parent + 2
 
-        levels = []
-        i = 0
-        width = 1
-        while i < len(self.vertices):
-            levels.insert(0, self.vertices[i:i+width])
-            i += width
-            width *= 2
-    
-        for i in reversed(levels):
-            self.play(ReplacementTransform(self.vertices[i][]))
+            left_val = get_label_value(self.graph.vertices[left]) if left < len(self.graph.vertices) else 0
+            right_val = get_label_value(self.graph.vertices[right]) if right < len(self.graph.vertices) else 0
+            parent_val = left_val + right_val
 
-        
-        path = []
-        current_node = 0
+            updated = myLabeledDot(str(parent_val)).move_to(self.graph.vertices[parent])
 
-        
-        
     def query(self, l, r):
         #
         x=1
