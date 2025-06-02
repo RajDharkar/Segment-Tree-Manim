@@ -304,9 +304,9 @@ class RealTree(Scene):
         """ 
 
         text_string3 = r"""
-        Each node is the sum of the corresponding interval on the array. Notice
-        how this means that each node is the sum of it's children. From earlier,
-        we can see that tree[node] = tree[node * 2] + tree[node * 2 + 1].
+        Each node represents the sum of a specific range in the array.
+        This also means it's equal to the sum of its two children:
+        tree[node] = tree[node * 2] + tree[node * 2 + 1].
         """
         
         text2 = Tex(
@@ -328,7 +328,7 @@ class RealTree(Scene):
     def explain_tree(self, text2, text3, text_string3):
         self.wait(1)
         text3.scale_to_fit_width(self.max_width-0.05)
-        text3.next_to(self.update_code, DOWN, buff=0.03)
+        text3.next_to(self.update_code, DOWN, aligned_edge=LEFT, buff=0.2)
         self.play(FadeOut(text2))
         self.play(Write(text3))
 
@@ -342,22 +342,22 @@ class RealTree(Scene):
         # print(index_string)
         indices = index_labels(text3[0]).set_color(RED)
         for i in indices:
-            i.rotate(48 * DEGREES).shift(0.2 * 2)
-        self.add(indices)
+            i.rotate(32 * DEGREES).shift(0.2*UP   ).scale(0.5)
+        # self.add(indices)
         underline_equation = self.under(text3, [
-            [131,141], [145, 160]
+            [97,108], [108, 136]
         ])
-        print("maxw", self.max_width)
+        # print("maxw", self.max_width)
         self.wait(1)
         for x in underline_equation:
             self.play(Uncreate(x))
-            
+
     def under(self, text, intervals):
         print(intervals)
         vgroup = VGroup()
         for a, b in intervals:
-            print(a, b)
-            vgroup.add(Underline(text[0][a:b], color=BLUE, buff=0.05))
+            print(text[0][a:b])
+            vgroup.add(Underline(text[0][a:b], color=BLUE, buff=0.01))
         vgroup.set_z_index(-2)
         for u in vgroup:
             self.play(Create(u))
@@ -366,8 +366,8 @@ class RealTree(Scene):
     def update(self, i, k, prevtext):
         #
         x=1
-        display_text = MathTex(f"update({i, k})")
-        self.play(ReplacementTransform, prevtext, display_text)
+        display_text = MathTex(f"update({i, k})", font_size=20);
+        self.play(ReplacementTransform(prevtext, display_text))
 
         self.wait(1)
 
@@ -376,6 +376,19 @@ class RealTree(Scene):
 
         self.wait(1)
 
+
+        levels = []
+        i = 0
+        width = 1
+        while i < len(self.vertices):
+            levels.insert(0, self.vertices[i:i+width])
+            i += width
+            width *= 2
+    
+        for i in reversed(levels):
+            self.play(ReplacementTransform(self.vertices[i][]))
+
+        
         path = []
         current_node = 0
 
