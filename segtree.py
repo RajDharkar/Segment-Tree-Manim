@@ -284,8 +284,8 @@ class myLabeledDot(VGroup):
 
         self.add(self.dot, self.label)
 
-    def set_text(self, new_text):
-        self.label = MathTex(str(new_text), color=self.label.get_color())
+    def set_text(self, new_text, font_size=20):
+        self.label = MathTex(str(new_text), font_size=font_size, color=self.label.get_color())
         self.label.move_to(self.dot.get_center())
         self.submobjects[1] = self.label
 
@@ -300,7 +300,13 @@ class myLabeledDot(VGroup):
 
     def set_radius(self, radius):
         self.dot.set_radius(radius); self.label.move_to(self.dot.get_center()); return self
-
+    def get_tex_string(self):
+        if hasattr(self.label, "get_tex_string"):
+            return self.label.get_tex_string()
+        elif hasattr(self.label, "get_tex"):
+            return self.label.get_tex()
+        else:
+            return str(self.label)
         
 class RealTree(Scene):
     def construct(self):
@@ -384,47 +390,43 @@ class RealTree(Scene):
     def update(self, i, k, prevtext):
         display_text = MathTex(f"\\text{{update}}({i}, {k})", font_size=50)
         display_text.next_to(self.update_code, DOWN, buff=0.3)
-
-        # Save original style
-        original_color = self.array_group[i].get_fill_color()
-        original_opacity = self.array_group[i].get_fill_opacity()
-
-        self.play(self.array_group[i].animate.set_fill(color=BLUE, opacity=0.3))
-        self.wait(0.5)
         self.play(ReplacementTransform(prevtext, display_text))
-        self.wait(1)
+        self.wait(2.5)
 
+        cell = self.array_group[i]
+        highlight = SurroundingRectangle(cell, buff=0.05, color=RED)
+        self.play(Create(highlight), run_time=0.4)
+        self.wait(0.5)
+
+        _, label = cell
+        new_label = Tex(str(k)).scale(0.8).scale(0.7).move_to(label.get_center())
+        self.play(Transform(label, new_label), run_time=0.5)
+        label.v = k
+
+        self.wait(0.5)
         leaf_index = i + 8 - 1
         new_leaf = myLabeledDot(str(k)).move_to(self.graph.vertices[leaf_index])
         self.play(Transform(self.graph.vertices[leaf_index], new_leaf))
         self.wait(0.5)
-
-        def get_label_value(vertex):
-            lbl = vertex.label
-            if isinstance(lbl, MathTex):
-                # Join all tex strings inside MathTex parts (in case of multi-part labels)
-                try:
-                    return int("".join(m.get_tex_string() for m in lbl))
-                except Exception:
-                    return 0
-            else:
-                try:
-                    return int(str(lbl))
-                except Exception:
-                    return 0
 
         v = leaf_index
         while v > 0:
             parent = (v - 1) // 2
             left = 2 * parent + 1
             right = 2 * parent + 2
-
-            left_val = get_label_value(self.graph.vertices[left]) if left < len(self.graph.vertices) else 0
-            right_val = get_label_value(self.graph.vertices[right]) if right < len(self.graph.vertices) else 0
+            try:
+                left_val = int(self.graph.vertices[left].label.get_tex_string())
+                right_val = int(self.graph.vertices[right].label.get_tex_string())
+            except:
+                left_val = right_val = 0  
+            print("vals", left_val, right_val, parent)
             parent_val = left_val + right_val
+            dot = self.graph.vertices[parent]
+            self.play(dot.animate.set_text(parent_val, font_size=20))
+            self.wait(0.3)
 
-            updated = myLabeledDot(str(parent_val)).move_to(self.graph.vertices[parent])
-
+            v = parent
+        self.play(FadeOut(highlight))
     def query(self, l, r):
         #
         x=1
