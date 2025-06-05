@@ -272,10 +272,11 @@ class SegTreeVisualization(Scene):
         self.wait(0.5)
 
 class myLabeledDot(VGroup):
-    def __init__(self, label="0", radius=0.2, dotcolor=BLACK, labelcolor=WHITE, **kwargs):
+    def __init__(self, label="0", radius=0.2, dotcolor=BLACK, labelcolor=WHITE, font_size=20, **kwargs):
         super().__init__(**kwargs)
+        self.value = int(label)
         if isinstance(label, str):
-            self.label = MathTex(label, color=labelcolor)
+            self.label = MathTex(label, font_size=font_size, color=labelcolor)
         else:
             self.label = label
 
@@ -284,13 +285,14 @@ class myLabeledDot(VGroup):
 
         self.add(self.dot, self.label)
 
-    def set_text(self, new_text, font_size=20):
-        self.label = MathTex(str(new_text), font_size=font_size, color=self.label.get_color())
-        self.label.move_to(self.dot.get_center())
-        self.submobjects[1] = self.label
+    def set_text(self, new_text, scene, font_size=20):
+        print(f"Setting to {new_text}")
+        self.value = int(new_text)
+        new_label = MathTex(str(new_text), font_size=font_size, color=self.label.get_color()).move_to(self.dot.get_center())
+        scene.play(Transform(self.label, new_label))
 
     def get_text(self):
-        return self.label.get_tex_string()
+        return str(self.value)
 
     def set_dot_color(self, color):
         self.dot.set_color(color); return self
@@ -301,12 +303,7 @@ class myLabeledDot(VGroup):
     def set_radius(self, radius):
         self.dot.set_radius(radius); self.label.move_to(self.dot.get_center()); return self
     def get_tex_string(self):
-        if hasattr(self.label, "get_tex_string"):
-            return self.label.get_tex_string()
-        elif hasattr(self.label, "get_tex"):
-            return self.label.get_tex()
-        else:
-            return str(self.label)
+        return self.label.get_tex_string()
         
 class RealTree(Scene):
     def construct(self):
@@ -405,8 +402,8 @@ class RealTree(Scene):
 
         self.wait(0.5)
         leaf_index = i + 8 - 1
-        new_leaf = myLabeledDot(str(k)).move_to(self.graph.vertices[leaf_index])
-        self.play(Transform(self.graph.vertices[leaf_index], new_leaf))
+        # new_leaf = myLabeledDot(str(k)).move_to(self.graph.vertices[leaf_index])
+        self.graph.vertices[leaf_index].set_text(k, scene=self, font_size=20)
         self.wait(0.5)
 
         v = leaf_index
@@ -415,16 +412,16 @@ class RealTree(Scene):
             left = 2 * parent + 1
             right = 2 * parent + 2
             try:
-                left_val = int(self.graph.vertices[left].label.get_tex_string())
-                right_val = int(self.graph.vertices[right].label.get_tex_string())
+                left_val = int(self.graph.vertices[left].get_text())
+                right_val = int(self.graph.vertices[right].get_text())
             except:
+                print("EXCEPTION")
                 left_val = right_val = 0  
             print("vals", left_val, right_val, parent)
             parent_val = left_val + right_val
             dot = self.graph.vertices[parent]
-            self.play(dot.animate.set_text(parent_val, font_size=20))
+            dot.set_text(parent_val, scene=self, font_size=20)
             self.wait(0.3)
-
             v = parent
         self.play(FadeOut(highlight))
     def query(self, l, r):
@@ -771,7 +768,7 @@ class RealTree(Scene):
             layout="tree",
             layout_config={"root_vertex": 0},
             layout_scale=(3.5,2), 
-            labels={v: MathTex("0", font_size=20) for v in self.vertices},
+            labels={v: "0" for v in self.vertices},
             vertex_config={
                 "stroke_width": 2,
                 "stroke_color": WHITE,
