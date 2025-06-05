@@ -288,7 +288,9 @@ class myLabeledDot(VGroup):
     def set_text(self, new_text, scene, font_size=20):
         print(f"Setting to {new_text}")
         self.value = int(new_text)
+        new_color = MathTex(str(new_text), font_size=font_size, color=BLUE).move_to(self.dot.get_center())
         new_label = MathTex(str(new_text), font_size=font_size, color=self.label.get_color()).move_to(self.dot.get_center())
+        scene.play(Transform(self.label, new_color))
         scene.play(Transform(self.label, new_label))
 
     def get_text(self):
@@ -343,9 +345,9 @@ class RealTree(Scene):
         self.create_normal_array()
         self.create_tree_array()
         self.create_code(text, text2)
-        # self.highlight_level(text2, text_string2)
         self.explain_tree(text2, text3, text_string3)
-        self.update(0, 5, text3)
+        self.update(0, 5)
+        self.update(4, 3)
 
     def explain_tree(self, text2, text3, text_string3):
         self.wait(1)
@@ -364,32 +366,23 @@ class RealTree(Scene):
         # print(index_string)
         indices = index_labels(text3[0]).set_color(RED)
         for i in indices:
-            i.rotate(32 * DEGREES).shift(0.2*UP   ).scale(0.5)
-        # self.add(indices)
+            i.rotate(32 * DEGREES).shift(0.2*UP).scale(0.5)
         underline_equation = self.under(text3, [
             [97,108], [108, 136]
         ])
-        # print("maxw", self.max_width)
         self.wait(1)
         for x in underline_equation:
             self.play(Uncreate(x))
-
-    def under(self, text, intervals):
-        print(intervals)
-        vgroup = VGroup()
-        for a, b in intervals:
-            print(text[0][a:b])
-            vgroup.add(Underline(text[0][a:b], color=BLUE, buff=0.01))
-        vgroup.set_z_index(-2)
-        for u in vgroup:
-            self.play(Create(u))
-        return vgroup
-    def update(self, i, k, prevtext):
+        # treework = MathTex(r"\texttt{tree[node]} = \texttt{tree[2} \times \texttt{node]} + \texttt{tree[2} \times \texttt{node} + 1]", font_size=25)
+        # treework.next_to(self.update_code, DOWN, buff=1)
+        self.play(FadeOut(text3))
+        # self.play(FadeIn(treework))
+    def update(self, i, k, flag=0):
+        # i = 8 - i - 1
         display_text = MathTex(f"\\text{{update}}({i}, {k})", font_size=50)
         display_text.next_to(self.update_code, DOWN, buff=0.3)
-        self.play(ReplacementTransform(prevtext, display_text))
+        self.play(FadeIn(display_text))
         self.wait(2.5)
-
         cell = self.array_group[i]
         highlight = SurroundingRectangle(cell, buff=0.05, color=RED)
         self.play(Create(highlight), run_time=0.4)
@@ -402,7 +395,6 @@ class RealTree(Scene):
 
         self.wait(0.5)
         leaf_index = i + 8 - 1
-        # new_leaf = myLabeledDot(str(k)).move_to(self.graph.vertices[leaf_index])
         self.graph.vertices[leaf_index].set_text(k, scene=self, font_size=20)
         self.wait(0.5)
 
@@ -415,7 +407,6 @@ class RealTree(Scene):
                 left_val = int(self.graph.vertices[left].get_text())
                 right_val = int(self.graph.vertices[right].get_text())
             except:
-                print("EXCEPTION")
                 left_val = right_val = 0  
             print("vals", left_val, right_val, parent)
             parent_val = left_val + right_val
@@ -424,10 +415,22 @@ class RealTree(Scene):
             self.wait(0.3)
             v = parent
         self.play(FadeOut(highlight))
+        self.play(FadeOut(display_text))
     def query(self, l, r):
         #
         x=1
 
+    def under(self, text, intervals):
+        print(intervals)
+        vgroup = VGroup()
+        for a, b in intervals:
+            print(text[0][a:b])
+            vgroup.add(Underline(text[0][a:b], color=BLUE, buff=0.01))
+        vgroup.set_z_index(-2)
+        for u in vgroup:
+            self.play(Create(u))
+        return vgroup
+    
     def highlight_level(self, text2, text_string2, opacity=0.7, duration=0.7):
         underline_before_tree = self.under(text2, [
             [37, 75],
@@ -619,32 +622,6 @@ class RealTree(Scene):
                 hw = v.width
                 v.stretch_to_fit_width(1e-3, about_point=v.get_left())
                 self.play(v.animate.stretch_to_fit_width(hw, about_point=v.get_left()))
-
-
-        # highlight_before_tree = VGroup(
-        #     BackgroundRectangle(text[0][55:73], color=BLUE, buff=0.05), 
-        #     BackgroundRectangle(text[0][73:94], color=BLUE, buff=0.05), 
-        # ).set_z_index(-2)
-        # highlight_text(highlight_before_tree)
-        # self.build_graph()
-        # self.wait(1)
-        # self.play(AnimationGroup(
-        #     *[(Uncreate(rect)) for rect in highlight_before_tree],
-        #     lag_ratio=0.1
-        # ))
-
-        # highlight_after_tree = VGroup(
-        #     BackgroundRectangle(text[0][95:111], color=BLUE, buff=0.05), 
-        #     BackgroundRectangle(text[0][111:], color=BLUE, buff=0.05),   
-        # ).set_z_index(-2)
-        # highlight_text(highlight_after_tree)
-        # # self.traverse_and_highlight(0)
-
-        # self.play(AnimationGroup(
-        #     *[Uncreate(rect) for rect in highlight_after_tree],
-        #     lag_ratio=0.1
-        # ))
-
         underline_before_tree = VGroup(
             Underline(text[0][55:73], color=BLUE, buff=0.05),
             Underline(text[0][73:94], color=BLUE, buff=0.05)
@@ -793,16 +770,11 @@ class RealTree(Scene):
             width *= 2
 
         for i, level in enumerate(levels):
-            # self.play(*[FadeIn(graph.vertices[v], run_time=0.1) for v in level])
             for ind, v in enumerate(reversed(level)):
                 if i == 0:
-                    # self.play(ReplacementTransform(self.array_group_copy[ind], self.graph.vertices[v]), run_time=0.05)
                     self.play(ReplacementTransform(self.array_group_copy[ind], self.graph.vertices[v]), run_time=0.2)
                 else:
                     self.play(Create(self.graph.vertices[v]), run_time=0.2)
-                    # self.play(Create(self.graph.vertices[v]), run_time=0.05)
-                # self.play(Create(self.graph.vertices[v] if i != 0 else ReplacementTransform(self.array_group[i], self.graph.vertices[v]), run_time=0.2))
-                # self.play(Create(self.graph.vertices[v]), run_time=0.2)
             self.wait(0.2)
 
             edge_anims = []
@@ -811,10 +783,8 @@ class RealTree(Scene):
                 if parent is not None:
                     edge = (parent, v) if (parent, v) in self.graph.edges else (v, parent)
                     if edge in self.graph.edges:
-                        # edge_anims.append(Create(self.graph.edges[edge], run_time=0.05))
                         edge_anims.append(Create(self.graph.edges[edge]))
             if edge_anims:
-                # self.play(*edge_anims, run_time=0.05)
                 self.play(*edge_anims, run_time=0.3)
                 self.wait(0.2)
     
@@ -824,7 +794,6 @@ class RealTree(Scene):
             graph_index.next_to(self.graph.vertices[v], DOWN if idx > 6 else UP, buff=0.13)
             self.graph_index_group.append(graph_index)
         self.play(*[FadeIn(label) for label in self.graph_index_group], run_time=0.3)
-        # self.play(*[FadeIn(label) for label in self.graph_index_group], run_time=0.05)
 
         # self.wait(1)
     def create_normal_array(self):
