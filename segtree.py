@@ -92,18 +92,9 @@ class SegTreeVisualization(Scene):
         function_group = VGroup(self.update_func, self.query_func).arrange(RIGHT, buff=3.5)
         function_group.center()
         function_group.to_edge(UP)
-        # self.play(Write(function_group))
         letn = Tex(r"Let $n =$ size of the segment tree.", font_size=40)
         let_n = Tex(r"The following functions are all $\mathcal{O}(\log{}n)$.", font_size=40)
-        # line2_part1 = Text("Then", font_size=28)
-        # update_call = Text("update()", font_size=28, color=WHITE, slant = ITALIC, font="Arial Bold")
-        # line2_part2 = Text("and", font_size=28)
-        # query_call = Text("query()", font_size=28, color=WHITE, slant= ITALIC, font="Arial Bold")
-        # line2_part3 = Text("run in", font_size=28)l
-        # log_complexity = Text("O(log n)", font_size=30, color=WHITE, slant = ITALIC, font="Arial Bold")
-
-
-        # line2 = VGroup(line2_part1, update_call, line2_part2, query_call, line2_part3, log_complexity).arrange(RIGHT, buff=0.3)
+      
         self.top_text = VGroup(letn, let_n).arrange(DOWN, buff=0.5)
         self.top_text.shift(UP*0.5)
         self.play(Write(letn, reverse=True, remover=False), Write(let_n, reverse=False))
@@ -111,15 +102,6 @@ class SegTreeVisualization(Scene):
         self.play(Create(under_line), run_time=0.5)
         self.wait(3)
         self.play(ReplacementTransform(VGroup(self.top_text, under_line), function_group))
-        # time_complexity = Tex(r"$O(\log{}n)$", font_size=40)
-        # self.play(time_complexity.animate.to_edge(UP))
-        
-
-        # self.play(self.top_text.animate.to_edge(UP))
-        # self.line = Line(start=LEFT, end=RIGHT, buff=2)
-        # self.play(Create(self.line))
-        # self.wait(0.5)
-
     def updsegtree(self, ind, val, mult=1):
         call_str = f"update({ind}, {val})"
         t2c = {str(ind): BLUE, str(val): RED}
@@ -219,20 +201,6 @@ class SegTreeVisualization(Scene):
         self.wait(1*mult)
 
         self.play(ShrinkToCenter(VGroup(query, underline_left, underline_right)))
-        # sum_expr = Tex("0", font_size=48).move_to(ORIGIN)
-        # self.play(FadeIn(sum_expr))
-        # current_sum = 0
-
-        # for i in range(left, right + 1):
-        #     value = self.array_group[i][1].v
-        #     copy = self.array_group[i][1].copy()
-        #     self.play(copy.animate.move_to(UP * 1), run_time=0.4)
-
-        #     new_sum = current_sum + value
-        #     new_expr = Tex(f"{current_sum} + {value} = {new_sum}", font_size=48).move_to(ORIGIN)
-        #     self.play(Transform(sum_expr, new_expr), run_time=0.6)
-        #     current_sum = new_sum
-
         involved_values = [self.array_group[i][1].v for i in range(left, right + 1)]
         
         sum_parts = [str(involved_values[0])]
@@ -288,10 +256,11 @@ class myLabeledDot(VGroup):
     def set_text(self, new_text, scene, font_size=20):
         print(f"Setting to {new_text}")
         self.value = int(new_text)
-        new_color = MathTex(str(new_text), font_size=font_size, color=BLUE).move_to(self.dot.get_center())
+        scene.play(self.dot.animate.set_fill(color=DARK_BLUE))
         new_label = MathTex(str(new_text), font_size=font_size, color=self.label.get_color()).move_to(self.dot.get_center())
-        scene.play(Transform(self.label, new_color))
         scene.play(Transform(self.label, new_label))
+        scene.wait(0.2)
+        scene.play(self.dot.animate.set_fill(color=BLACK), run_time=0.3)
 
     def get_text(self):
         return str(self.value)
@@ -345,6 +314,7 @@ class RealTree(Scene):
         self.create_normal_array()
         self.create_tree_array()
         self.create_code(text, text2)
+        self.highlight_level(self, text_string2)
         self.explain_tree(text2, text3, text_string3)
         self.update(0, 5)
         self.update(4, 3)
@@ -363,7 +333,6 @@ class RealTree(Scene):
         b = index_string.index("=tree") + 1
         c = index_string.index("tree[node*2]")
         d = index_string.index("].") + 2
-        # print(index_string)
         indices = index_labels(text3[0]).set_color(RED)
         for i in indices:
             i.rotate(32 * DEGREES).shift(0.2*UP).scale(0.5)
@@ -373,12 +342,8 @@ class RealTree(Scene):
         self.wait(1)
         for x in underline_equation:
             self.play(Uncreate(x))
-        # treework = MathTex(r"\texttt{tree[node]} = \texttt{tree[2} \times \texttt{node]} + \texttt{tree[2} \times \texttt{node} + 1]", font_size=25)
-        # treework.next_to(self.update_code, DOWN, buff=1)
         self.play(FadeOut(text3))
-        # self.play(FadeIn(treework))
     def update(self, i, k, flag=0):
-        # i = 8 - i - 1
         display_text = MathTex(f"\\text{{update}}({i}, {k})", font_size=50)
         display_text.next_to(self.update_code, DOWN, buff=0.3)
         self.play(FadeIn(display_text))
@@ -583,9 +548,6 @@ class RealTree(Scene):
 
         self.add(self.query_code)
         self.add(self.update_code)
-
-        # self.wait(0.5)
-
         left_wall = self.query_code.get_right()[0] 
         right_wall = config.frame_x_radius 
         # left_wall += right_wall / 2
@@ -593,18 +555,9 @@ class RealTree(Scene):
         mid_x = (left_wall + right_wall) / 2
         mid_y = self.query_code.get_bottom()[1] + self.update_code.get_top()[1]
         mid_y /= 2
-
-        # self.manim_print(left_wall)
-        # self.manim_print(right_wall)
-
         self.array_group.move_to(np.array([mid_x, mid_y, 0]))
         self.index_group.next_to(self.array_group, DOWN, buff=0.2)
         self.add(VGroup(self.array_group, self.index_group))
-
-        # self.wait(0.5)
-
-        # # text_string2 = "Instead, it can be visualized as a binary tree, \nwith each node representing an intervalon the underlying array. """
-     
         text.scale_to_fit_width(self.max_width - 0.05)
         text.next_to(self.update_code, DOWN, aligned_edge=LEFT, buff=0.2)
         self.add(text)
