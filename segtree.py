@@ -550,8 +550,6 @@ class RealTree(Scene):
         self.add(self.update_code)
         left_wall = self.query_code.get_right()[0] 
         right_wall = config.frame_x_radius 
-        # left_wall += right_wall / 2
-
         mid_x = (left_wall + right_wall) / 2
         mid_y = self.query_code.get_bottom()[1] + self.update_code.get_top()[1]
         mid_y /= 2
