@@ -316,9 +316,23 @@ class RealTree(Scene):
         self.create_code(text, text2)
         self.highlight_level(self, text_string2)
         self.explain_tree(text2, text3, text_string3)
-        self.update(0, 5)
+        self.update(7, 5)
         self.update(4, 3)
 
+        update_text = """
+        Watch as the values propogate their way up to 
+        the top of the tree. This is because each parent
+        is the sum of their roots. 
+        """
+        
+        updateText = Tex(
+            update_text,
+            tex_environment="minipage}{20em}"
+        )
+        
+    def show_text(text, oldtext):
+        x=1
+    
     def explain_tree(self, text2, text3, text_string3):
         self.wait(1)
         text3.scale_to_fit_width(self.max_width-0.05)
@@ -344,7 +358,12 @@ class RealTree(Scene):
             self.play(Uncreate(x))
         self.play(FadeOut(text3))
     def update(self, i, k, flag=0):
+<<<<<<< Updated upstream
         display_text = MathTex(f"\\text{{update}}({i}, {k})", font_size=50)
+=======
+        # print(i, k, "ik")
+        display_text = MathTex(f"\\text{{update}}({8 - i - 1}, {k})", font_size=50)
+>>>>>>> Stashed changes
         display_text.next_to(self.update_code, DOWN, buff=0.3)
         self.play(FadeIn(display_text))
         self.wait(2.5)
@@ -621,6 +640,10 @@ class RealTree(Scene):
         
         self.play(Uncreate(underline))
         self.wait(0.5)
+<<<<<<< Updated upstream
+=======
+            
+>>>>>>> Stashed changes
     def recurmap(self, node=0, l=0, r=7):
         self.segment_map[node] = (l, r)
         if l == r:
@@ -653,6 +676,10 @@ class RealTree(Scene):
         self.play(*anims, run_time= duration / 2)    
         
         self.play(dot.animate.set_fill(color=original_color, opacity=original_opacity), run_time=duration)   
+<<<<<<< Updated upstream
+=======
+
+>>>>>>> Stashed changes
     def build_graph(self):
         self.array_group_copy = self.array_group.copy()
         self.play(self.array_group.animate.shift(UP*2.3))
@@ -720,8 +747,6 @@ class RealTree(Scene):
             graph_index.next_to(self.graph.vertices[v], DOWN if idx > 6 else UP, buff=0.13)
             self.graph_index_group.append(graph_index)
         self.play(*[FadeIn(label) for label in self.graph_index_group], run_time=0.3)
-
-        # self.wait(1)
     def create_normal_array(self):
         self.real_array_values = [0] * 8
         elements = []
