@@ -568,11 +568,6 @@ class RealTree(Scene):
         self.segment_map = {}
         self.recurmap()
 
-        def highlight_text(rectangles):
-            for v in rectangles:
-                hw = v.width
-                v.stretch_to_fit_width(1e-3, about_point=v.get_left())
-                self.play(v.animate.stretch_to_fit_width(hw, about_point=v.get_left()))
         underline_before_tree = VGroup(
             Underline(text[0][55:73], color=BLUE, buff=0.05),
             Underline(text[0][73:94], color=BLUE, buff=0.05)
@@ -607,13 +602,6 @@ class RealTree(Scene):
 
         self.tree_index_group.next_to(self.tree_array_group, direction=DOWN, buff=0.2)
 
-        # y = VGroup(self.tree_array_group, self.tree_index_group).get_y()
-        # z = VGroup(self.tree_array_group, self.tree_index_group).get_z()
-        # VGroup(self.tree_array_group, self.tree_index_group).move_to(
-        #     [self.array_group.get_x(), y, z]
-        # )
-        # self.add(self.tree_array_group, self.tree_index_group)
-    
         text2.scale_to_fit_width(self.max_width - 0.05)
         text2.next_to(self.update_code, DOWN, aligned_edge=LEFT, buff=0.2)
         self.play(FadeIn(text2))
@@ -623,18 +611,16 @@ class RealTree(Scene):
         self.play(Create(underline))
         self.wait(1)
 
-        # for ind, index in enumerate(self.graph_index_group):
-        #     self.play(FadeIn(self.tree_array_group[ind]), run_time=0.1)
-        #     self.wait(max(0.05, 0.2 - (ind/12))) 
-        #     self.play(Circumscribe(index, shape=Circle, color=WHITE, run_time=max(0.1, 0.5 - ind/20)))
-        #     temp = index.copy()
-        #     self.play(ReplacementTransform(temp, self.tree_index_group[ind]), run_Time=max(0.1, 0.5 - ind/12))
+        for ind, index in enumerate(self.graph_index_group):
+            self.play(FadeIn(self.tree_array_group[ind]), run_time=0.1)
+            self.wait(max(0.05, 0.2 - (ind/12))) 
+            self.play(Circumscribe(index, shape=Circle, color=WHITE, run_time=max(0.1, 0.5 - ind/20)))
+            temp = index.copy()
+            self.play(ReplacementTransform(temp, self.tree_index_group[ind]), run_Time=max(0.1, 0.5 - ind/12))
         self.add(self.tree_array_group, self.tree_index_group)
         
         self.play(Uncreate(underline))
         self.wait(0.5)
-            
-        #I think we can end this method here. It's gone far too long anyways. 
     def recurmap(self, node=0, l=0, r=7):
         self.segment_map[node] = (l, r)
         if l == r:
@@ -667,17 +653,6 @@ class RealTree(Scene):
         self.play(*anims, run_time= duration / 2)    
         
         self.play(dot.animate.set_fill(color=original_color, opacity=original_opacity), run_time=duration)   
-    # def traverse_and_highlight(self, node=0):
-    #     if node not in self.segment_map:
-    #         return
-    #     l, r = self.segment_map[node]
-    #     # self.highlight_tree_node(node)
-    #     self.highlight(l, r, node)
-    #     if l != r:
-    #         self.wait(0.3)
-    #         self.traverse_and_highlight(2 * node + 1)
-    #         self.traverse_and_highlight(2 * node + 2)
-
     def build_graph(self):
         self.array_group_copy = self.array_group.copy()
         self.play(self.array_group.animate.shift(UP*2.3))
@@ -764,18 +739,9 @@ class RealTree(Scene):
         for idx_label, element in zip(index_group, array_group):
             idx_label.next_to(element, DOWN, buff=0.2)
         full_group = VGroup(array_group, index_group).move_to(ORIGIN)
-        # text = Tex("Array: ")
-        # text.next_to(array_group, LEFT, buff=0.5)
-        # full_group = VGroup(text, full_group)
-        # self.play(FadeIn(full_group))
+
         full_group.next_to(DOWN * 3)
-        # full_group.save_state()
-        # text = Tex("Array").move_to(ORIGIN)
-        # self.play(AddTextLetterByLetter(text, run_time=0.5))
-        # self.wait(1)
-        # self.play(Transform(text, full_group))
-        # self.wait(2)
-        # self.play(Restore(full_group))
+
         self.array_group = array_group
         self.index_group = index_group
         self.wait(1)
