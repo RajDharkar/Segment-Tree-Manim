@@ -334,13 +334,28 @@ class RealTree(Scene):
         self.text_string2 = """
         We can store this tree in an array of size 2 * N. Notice that 
         the children of a node are indexed at 2 * Node and 2 * Node + 1. This
-        will be especially important in our implementation. 
+        will be especially important in our implementation. A pointer approach
+        would work as well, however it's unneccessary for most cases. 
         """ 
 
         self.text_string3 = r"""
         Each node represents the sum of a specific range in the array.
         This also means it's equal to the sum of its two children:
         tree[node] = tree[node * 2] + tree[node * 2 + 1].
+        """
+        
+        self.text_string4 = r"""
+        The Segment Tree can be implemented recursively or iteratively. While
+        the iterative implementation might be shorter, the recursive way will
+        easily expand further ideas, such as range updates or a persistent 
+        Segment Tree. 
+        """
+        
+        self.text_string5 = r"""
+        When implementing, allocate the tree array to be 4 * N in size to 
+        allow for unfilled binary trees. While continuously updating the 
+        tree array to fulfill the above, navigate to the leaf node and
+        update it's value. 
         """
         
         self.text2 = Tex(
@@ -396,10 +411,9 @@ class RealTree(Scene):
         self.wait(1)
         for x in underline_equation:
             self.play(Uncreate(x))
-        self.play(FadeOut(self.text3))
     def update(self, i, k, flag=0):
         display_text = MathTex(f"\\text{{update}}({8 - i - 1}, {k})", font_size=50)
-        display_text.next_to(self.text2, DOWN, buff=0.3)
+        display_text.next_to(self.text3, DOWN, buff=0.5)
         self.play(FadeIn(display_text))
         self.wait(2.5)
         cell = self.array_group[i]
