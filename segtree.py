@@ -319,6 +319,8 @@ class myLabeledDot(VGroup):
         return self.label.get_tex_string()
         
 class RealTree(Scene):
+    #Constants
+    max_width = 5.859453120000001 - 0.05
     def construct(self):
         self.text_string1 = """
         The Segment Tree isn't actually an N sized array as
@@ -368,14 +370,17 @@ class RealTree(Scene):
             tex_environment="minipage}{20em}"
         )
         
-        self.create_normal_array()
-        self.create_tree_array()
-        self.create_code()
-        self.explain_tree()
-        self.update(7, 5)
-        self.update(4, 3)
-
-        self.update_text = """
+        self.text4 = Tex(
+            self.text_string4,
+            tex_environment="minipage}{20em}"
+        )
+        
+        self.text5 = Tex(
+            self.text_string5,
+            tex_environment="minipage}{20em}"
+        )
+        
+        self.update_text = r"""
         Watch as the values propogate their way up to 
         the top of the tree. This is because each parent
         is the sum of their roots. 
@@ -385,16 +390,46 @@ class RealTree(Scene):
             self.update_text,
             tex_environment="minipage}{20em}"
         )
-        
+        self.updateText.scale_to_fit_width(self.max_width)
+        self.text4.scale_to_fit_width(self.max_width)
+        self.text5.scale_to_fit_width(self.max_width)
+        self.create_normal_array()
+        self.create_tree_array()
+        self.create_code()
+        self.explain_tree()
+        self.update(7, 5, self.text3.get_bottom()[1])
+        self.play(Write(self.updateText))
+        self.update(4, 3, self.updateText.get_bottom()[1])
+        print(self.text2.get_top()[1], 4) # Total Height = 8(-4, 4)
+        print(4 - 0.2 - self.text2.get_top()[1]) 
+        self.play(VGroup(self.text, self.text2, self.text3, self.updateText).animate.shift(UP * 1.5140347522116073))
+        self.text4.next_to(self.updateText, direction=DOWN, aligned_edge=LEFT, buff=0.2)
+        self.play(Write(self.text4))
+        print(self.text3.get_y())        
+        self.update(5, 2, self.text4.get_bottom()[1])
+        print(4 - 0.2 - self.text3.get_top()[1]) 
+        self.play((VGroup(self.text2, self.text3, self.updateText, self.text4)).animate.shift(UP * (4 - 0.2 - self.text3.get_top()[1])))
+        self.text5.next_to(self.text4, direction=DOWN, aligned_edge=LEFT, buff=0.2)
+        self.play(Write(self.text5))
+        self.wait(2)
+        self.update(2, 21, self.text5.get_bottom()[1])
+        self.play(VGroup(self.text5, self.text4, self.text3, self.updateText, self.text2).animate.shift(UP * ((4 - 0.2) - self.text5.get_top()[1])))
+        self.wait(1)
+        self.update_code.next_to(self.text5, direction=DOWN, aligned_edge=LEFT, buff=0.3)
+        self.play(FadeIn(self.update_code, run_time=0.5))
+        self.wait(1)
+        self.play(FadeOut(self.text5), FadeOut(self.update_code))
+         
+                
     def show_text(text, oldtext):
         x=1
     
     def explain_tree(self):
         self.wait(1)
-        self.text3.scale_to_fit_width(self.max_width-0.05)
+        self.text3.scale_to_fit_width(self.max_width)
         self.text3.next_to(self.text2, DOWN, aligned_edge=LEFT, buff=0.2)
+        self.updateText.next_to(self.text3, DOWN, aligned_edge=LEFT, buff=0.2)
         self.play(Write(self.text3))
-
         self.wait(2)
 
         index_string = "".join(self.text_string3.split())
@@ -411,9 +446,11 @@ class RealTree(Scene):
         self.wait(1)
         for x in underline_equation:
             self.play(Uncreate(x))
-    def update(self, i, k, flag=0):
+    def update(self, i, k, bottom=0):
         display_text = MathTex(f"\\text{{update}}({8 - i - 1}, {k})", font_size=50)
-        display_text.next_to(self.text3, DOWN, buff=0.5)
+        display_text.move_to(self.text3.get_center())
+        display_text.set_x(self.text3.get_x())
+        display_text.set_y((-4 + (bottom))/2) 
         self.play(FadeIn(display_text))
         self.wait(2.5)
         cell = self.array_group[i]
@@ -614,9 +651,9 @@ class RealTree(Scene):
         
         self.update_code.scale(0.35)
         self.query_code.scale(0.4)
+        self.update_code.scale_to_fit_width(self.max_width)
         
-        self.max_width = max(self.update_code.width, self.query_code.width)
-        self.text.scale_to_fit_width(self.max_width - 0.05)
+        self.text.scale_to_fit_width(self.max_width)
         self.text.to_corner(UL, buff=0.2)
         
         left_wall = self.text.get_right()[0] 
@@ -676,9 +713,9 @@ class RealTree(Scene):
         # )
         # self.add(self.tree_array_group, self.tree_index_group)
     
-        self.text2.scale_to_fit_width(self.max_width - 0.05)
+        self.text2.scale_to_fit_width(self.max_width)
         self.text2.next_to(self.text, DOWN, aligned_edge=LEFT, buff=0.2)
-        self.play(FadeIn(self.text2))
+        self.play(Write(self.text2))
         self.wait(0.5)
         underline = Underline(self.text2[0][0:35], color=BLUE, buff=0.05)
         self.play(Create(underline))
@@ -843,4 +880,4 @@ class RealTree(Scene):
         text_to_print = Text(str(x))
         self.add(text_to_print)
         self.wait(time)
-        self.play(FadeOut(text_to_print))
+        self.play(FadeOuts(text_to_print))
