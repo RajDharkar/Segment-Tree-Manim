@@ -420,9 +420,9 @@ class RealTree(Scene):
         self.wait(1)
         self.play(FadeOut(self.text5), FadeOut(self.update_code))
          
-                
-    def show_text(text, oldtext):
-        x=1
+         
+    def query(self, left, right):
+        ...
     
     def explain_tree(self):
         self.wait(1)
