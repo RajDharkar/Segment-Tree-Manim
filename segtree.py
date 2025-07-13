@@ -397,33 +397,180 @@ class RealTree(Scene):
         self.create_tree_array()
         self.create_code()
         self.explain_tree()
-        self.update(7, 5, self.text3.get_bottom()[1])
-        self.play(Write(self.updateText))
-        self.update(4, 3, self.updateText.get_bottom()[1])
-        print(self.text2.get_top()[1], 4) # Total Height = 8(-4, 4)
-        print(4 - 0.2 - self.text2.get_top()[1]) 
-        self.play(VGroup(self.text, self.text2, self.text3, self.updateText).animate.shift(UP * 1.5140347522116073))
-        self.text4.next_to(self.updateText, direction=DOWN, aligned_edge=LEFT, buff=0.2)
-        self.play(Write(self.text4))
-        print(self.text3.get_y())        
-        self.update(5, 2, self.text4.get_bottom()[1])
-        print(4 - 0.2 - self.text3.get_top()[1]) 
-        self.play((VGroup(self.text2, self.text3, self.updateText, self.text4)).animate.shift(UP * (4 - 0.2 - self.text3.get_top()[1])))
-        self.text5.next_to(self.text4, direction=DOWN, aligned_edge=LEFT, buff=0.2)
-        self.play(Write(self.text5))
-        self.wait(2)
-        self.update(2, 21, self.text5.get_bottom()[1])
-        self.play(VGroup(self.text5, self.text4, self.text3, self.updateText, self.text2).animate.shift(UP * ((4 - 0.2) - self.text5.get_top()[1])))
+        # self.update(7, 5, self.text3.get_bottom()[1])
+        # self.play(Write(self.updateText))
+        # self.update(4, 3, self.updateText.get_bottom()[1])
+        # print(self.text2.get_top()[1], 4) # Total Height = 8(-4, 4)
+        # print(4 - 0.2 - self.text2.get_top()[1]) 
+        # self.play(VGroup(self.text, self.text2, self.text3, self.updateText).animate.shift(UP * 1.5140347522116073))
+        # self.text4.next_to(self.updateText, direction=DOWN, aligned_edge=LEFT, buff=0.2)
+        # self.play(Write(self.text4))
+        # print(self.text3.get_y())        
+        # self.update(5, 2, self.text4.get_bottom()[1])
+        # print(4 - 0.2 - self.text3.get_top()[1]) 
+        # self.play((VGroup(self.text2, self.text3, self.updateText, self.text4)).animate.shift(UP * (4 - 0.2 - self.text3.get_top()[1])))
+        # self.text5.next_to(self.text4, direction=DOWN, aligned_edge=LEFT, buff=0.2)
+        # self.play(Write(self.text5))
+        # self.wait(2)
+        # self.update(2, 21, self.text5.get_bottom()[1])
+        # self.play(VGroup(self.text5, self.text4, self.text3, self.updateText, self.text2).animate.shift(UP * ((4 - 0.2) - self.text5.get_top()[1])))
+        # self.wait(1)
+        # self.update_code.next_to(self.text5, direction=DOWN, aligned_edge=LEFT, buff=0.3)
+        # self.play(FadeIn(self.update_code, run_time=0.5))
+        # self.wait(1)
+        # self.play(FadeOut(self.text5), FadeOut(self.update_code))
+
+        self.play(FadeOut(VGroup(self.text, self.text2, self.text3)))
+
+        self.query_text = r"""
+        Watch as the query traverses the tree from the root,
+        selecting only the segments contributing to the sum.
+        """
+        self.queryText = Tex(
+            self.query_text,
+            tex_environment="minipage}{20em}"
+        )
+        self.queryText.scale_to_fit_width(self.max_width)
+        # position text on the left
+        self.queryText.to_corner(UL, buff=0.2)
+
+        # show explanatory text and run query visualization
+        self.play(Write(self.queryText))
+        result = self.query(0, 4, self.queryText.get_bottom()[1])
+        print(f"Query(0,4) = {result}")
+        # self.play(FadeOut(self.queryText))
+        
+        self.wait(0.5)
+        
+        self.query_text2 = r"""
+        The query runs in logarithmic time by using the tree-range
+        nodes, rather than the individual nodes.
+        """
+        
+        self.queryText2 = Tex(
+            self.query_text2,
+            tex_environment="minipage}{20em}"
+        )
+        
+        self.query_text3 = r"""
+        A query could also be done with any associative function, not just sum.
+        Min/Max, GCD, and XOR are other common range operations that can be used on a Segment Tree.
+        However, each node would store values for the respective function. 
+        """
+
+        self.queryText3 = Tex(
+            self.query_text3,
+            tex_environment="minipage}{20em}"
+        )
+        
+        self.queryText2.scale_to_fit_width(self.max_width)
+        self.queryText3.scale_to_fit_width(self.max_width)
+        
+        self.queryText2.next_to(self.queryText, aligned_edge=LEFT, direction=DOWN, buff=0.3)
+        self.queryText3.next_to(self.queryText2, aligned_edge=LEFT, direction=DOWN, buff=0.3)
+        self.play(Write(self.queryText2))
+        result2 = self.query(3, 7, self.queryText2.get_bottom()[1])
+        print(f"Query(3,7) = {result2}")
+        self.wait(0.5)
+
+        self.play(Write(self.queryText3))
+        result3 = self.query(2, 5, self.queryText3.get_bottom()[1])
+        print(f"Query(2,5) = {result3}")
         self.wait(1)
-        self.update_code.next_to(self.text5, direction=DOWN, aligned_edge=LEFT, buff=0.3)
-        self.play(FadeIn(self.update_code, run_time=0.5))
+        
+        self.query_text4 = r"""
+        Here is a recursive implementation of the query method. Note
+        how the interval is only used if it is fully contained within the query.
+        """
+        
+        self.query_code.next_to(self.queryText3, direction=DOWN, aligned_edge=LEFT, buff=0.2)
+        self.play(FadeIn(self.query_code))
         self.wait(1)
-        self.play(FadeOut(self.text5), FadeOut(self.update_code))
-         
-         
-    def query(self, left, right):
-        ...
-    
+        
+        self.play(FadeOut(self.queryText, self.queryText2, self.queryText3, self.query_code))
+        
+    def query(self, left, right, bottom=0):
+        from collections import deque
+        n = len(self.real_array_values)
+        orig_left, orig_right = left, right
+        orig_array = []
+        for i in range(orig_left, orig_right+1):
+            square, _ = self.array_group[i]
+            orig_array.append((square, square.get_fill_color(), square.get_fill_opacity()))
+            self.play(square.animate.set_fill(color=YELLOW, opacity=0.5), run_time=0.3)
+        orig_tree = []
+        mapped_left = n - orig_right - 1
+        mapped_right = n - orig_left - 1
+        left, right = mapped_left, mapped_right
+
+        display_text = MathTex(fr"\text{{query}}({orig_left}, {orig_right})", font_size=50)
+        display_text.move_to(self.text3.get_center())
+        display_text.set_x(self.text3.get_x())
+        display_text.set_y((-4 + bottom) / 2)
+        self.play(FadeIn(display_text))
+        self.wait(2.5)
+
+        queue = deque([(0, 0, n-1)])
+        visited = []
+        full_nodes = []
+        resultsum = 0
+
+        while queue:
+            for _ in range(len(queue)):
+                node, sl, sr = queue.popleft()
+                visited.append(node)
+                if sr < left or sl > right:
+                    continue
+                if left <= sl and sr <= right:
+                    full_nodes.append(node)
+                    resultsum += self.graph.vertices[node].value
+                    square, _ = self.tree_array_group[node]
+                    orig_f, orig_o = square.get_fill_color(), square.get_fill_opacity()
+                    orig_tree.append((square, orig_f, orig_o))
+                    self.play(square.animate.set_fill(color=RED, opacity=0.5), run_time=0.3)
+                    dot = self.graph.vertices[node][0]
+                    self.play(dot.animate.set_color(GREEN), run_time=0.3)
+                else:
+                    dot = self.graph.vertices[node][0]
+                    self.play(dot.animate.set_color(BLUE), run_time=0.3)
+                    mid = (sl + sr) // 2
+                    queue.append((2*node+1, sl, mid))
+                    queue.append((2*node+2, mid+1, sr))
+            self.wait(0.5)
+
+        for node in reversed(visited):
+            if node not in full_nodes:
+                lch, rch = 2*node+1, 2*node+2
+                try:
+                    left_val = self.graph.vertices[lch].value
+                    right_val = self.graph.vertices[rch].value
+                except:
+                    continue
+                parent_sum = left_val + right_val
+                square, label = self.tree_array_group[node]
+                new_label = Tex(str(parent_sum)).scale(0.6).move_to(label.get_center())
+                self.play(Transform(label, new_label), run_time=0.3)
+                self.wait(0.3)
+                self.graph.vertices[node].set_text(parent_sum, scene=self, font_size=20)
+
+        self.wait(1)
+        new_display = MathTex(
+            fr"\text{{query}}({orig_left}, {orig_right}) = {resultsum}",
+            font_size=50
+        )
+        new_display.move_to(display_text.get_center())
+        self.play(Transform(display_text, new_display), run_time=0.5)
+        self.wait(1)
+
+        for node in visited:
+            dot = self.graph.vertices[node][0]
+            self.play(dot.animate.set_color(BLACK).set_stroke(WHITE, width=2), run_time=0.2)
+        for square, f, o in orig_tree:
+            self.play(square.animate.set_fill(color=f, opacity=o), run_time=0.3)
+        for square, f, o in orig_array:
+            self.play(square.animate.set_fill(color=f, opacity=o), run_time=0.3)
+        self.play(FadeOut(display_text))
+        return resultsum
     def explain_tree(self):
         self.wait(1)
         self.text3.scale_to_fit_width(self.max_width)
@@ -495,10 +642,6 @@ class RealTree(Scene):
             v = parent
         self.play(FadeOut(highlight))   
         self.play(FadeOut(display_text))
-    def query(self, l, r):
-        #
-        x=1
-
     def under(self, text, intervals):
         print(intervals)
         vgroup = VGroup()
